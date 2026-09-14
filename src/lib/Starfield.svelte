@@ -70,7 +70,7 @@
 		points = new THREE.Points(geometry, material);
 		scene.add(points);
 
-		warp = createWarp(camera, STAR_COUNT, colors);
+		warp = createWarp(STAR_COUNT, colors);
 		scene.add(warp.object3d);
 
 		window.addEventListener('resize', onResize);
@@ -99,7 +99,7 @@
 		rafId = requestAnimationFrame(render);
 		const dt = Math.min(clock.getDelta(), 0.05); // clamp tab-switch jumps
 		material.uniforms.uTime.value = clock.elapsedTime;
-		const { speed, streakLen } = warp.update(dt);
+		const { speed, streakLen } = warp.update(); // wall-clocked inside warp
 		animateStars(dt, speed, streakLen);
 		renderer.render(scene, camera);
 	}
@@ -107,9 +107,10 @@
 	onMount(() => {
 		init();
 		render();
+		const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 		let lastTick = 0;
 		unsubWarp = warpTick.subscribe((n) => {
-			if (n !== lastTick) warp.start();
+			if (n !== lastTick && !reducedMotion.matches) warp.start();
 			lastTick = n;
 		});
 	});
