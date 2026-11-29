@@ -11,7 +11,7 @@
 	 * edge, a bloom that bleeds out from behind the glass, and a quiet specular
 	 * sweep on hover.
 	 */
-	export let size: 'sm' | 'md' | 'lg' = 'md';
+	export let size: 'sm' | 'md' | 'lg' | 'icon' = 'md';
 	export let tone: 'neutral' | 'accent' = 'neutral';
 	export let disabled = false;
 	export let type: 'button' | 'submit' | 'reset' = 'button';
@@ -19,12 +19,15 @@
 	export let href: string | undefined = undefined;
 	export let target: string | undefined = undefined;
 	export let rel: string | undefined = undefined;
+	/** Required when the slot holds only an icon. */
+	export let ariaLabel: string | undefined = undefined;
 </script>
 
 <svelte:element
 	this={href ? 'a' : 'button'}
 	class="g-btn"
 	data-size={size}
+	aria-label={ariaLabel}
 	data-tone={tone}
 	type={href ? undefined : type}
 	disabled={href ? undefined : disabled}
@@ -34,7 +37,7 @@
 	on:click
 >
 	<span class="g-bloom" aria-hidden="true" />
-	<span class="g-face">
+	<span class="g-face glass-face">
 		<span class="g-pool" aria-hidden="true" />
 		<span class="g-sheen" aria-hidden="true" />
 		<span class="g-label"><slot /></span>
@@ -92,6 +95,19 @@
 		--bloom: 0.62;
 	}
 
+	/* ── Shapes ── */
+	/* Icon-only: a round control for nav arrows and other glyph buttons. */
+	.g-btn[data-size='icon'] {
+		--radius: 999px;
+		--pad-x: 0;
+		--pad-y: 0;
+		--fs: 1.5rem;
+		--bloom: 0.35;
+		width: 2.75rem;
+		height: 2.75rem;
+		align-self: center;
+	}
+
 	/* ── Tones ── */
 	.g-btn[data-tone='neutral'] {
 		--glow: 228 228 231; /* zinc-200 */
@@ -130,19 +146,10 @@
 		box-sizing: border-box;
 		width: 100%;
 		border-radius: inherit;
-		border: 1px solid rgba(255, 255, 255, 0.16);
 		padding: var(--pad-y) var(--pad-x);
 		overflow: hidden;
-		background: linear-gradient(
-			165deg,
-			rgba(255, 255, 255, 0.14) 0%,
-			rgba(255, 255, 255, 0.05) 48%,
-			rgb(var(--tint) / 0.09) 100%
-		);
-		backdrop-filter: blur(18px) saturate(1.4);
-		-webkit-backdrop-filter: blur(18px) saturate(1.4);
-		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 -1px 0 rgb(var(--tint) / 0.28),
-			0 8px 26px -16px rgba(0, 0, 0, 0.6);
+		/* Material lives in .glass-face (app.css) so the carousel controls can
+		   wear the exact same panel. */
 		transition: border-color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
 	}
 

@@ -5,6 +5,7 @@
 	import { browser } from '$app/environment';
 	import type { Work } from '$lib/server/data';
 	import CarouselWorkCard from './CarouselWorkCard.svelte';
+	import GlassButton from './GlassButton.svelte';
 
 	export let works: Work[];
 
@@ -101,16 +102,17 @@
 	</div>
 
 	<div class="controls">
-		<button
-			class="nav"
-			on:click={() => go(index - 1)}
+		<GlassButton
+			size="icon"
+			tone="neutral"
 			disabled={index === 0}
-			aria-label="Previous project"
+			ariaLabel="Previous project"
+			on:click={() => go(index - 1)}
 		>
 			<span class="material-icons-round" aria-hidden="true">chevron_left</span>
-		</button>
+		</GlassButton>
 
-		<ul class="dots" role="tablist" aria-label="Choose a project">
+		<ul class="dots glass-face" role="tablist" aria-label="Choose a project">
 			{#each works as work, i}
 				<li role="presentation">
 					<button
@@ -124,14 +126,15 @@
 			{/each}
 		</ul>
 
-		<button
-			class="nav"
-			on:click={() => go(index + 1)}
+		<GlassButton
+			size="icon"
+			tone="neutral"
 			disabled={index === last}
-			aria-label="Next project"
+			ariaLabel="Next project"
+			on:click={() => go(index + 1)}
 		>
 			<span class="material-icons-round" aria-hidden="true">chevron_right</span>
-		</button>
+		</GlassButton>
 	</div>
 </div>
 
@@ -197,30 +200,29 @@
 		@apply flex items-center justify-center gap-6 mt-6;
 	}
 
-	.nav {
-		@apply flex items-center justify-center w-11 h-11 rounded-full text-zinc-200
-		       border border-white/15 bg-white/5 cursor-pointer
-		       transition-colors duration-200;
-	}
-
-	.nav:hover:not(:disabled) {
-		@apply bg-white/15 text-white;
-	}
-
-	.nav:disabled {
-		@apply opacity-30 cursor-default;
-	}
-
+	/* Same panel as the nav arrows and the hero CTA; the dots are the marks on
+	   the glass. */
 	.dots {
-		@apply flex items-center gap-2.5 list-none p-0 m-0;
+		@apply flex items-center gap-2.5 list-none m-0 rounded-full;
+		padding: 0.6rem 0.85rem;
+		transition: border-color 0.3s ease, box-shadow 0.3s ease;
+	}
+
+	.dots:hover {
+		border-color: rgba(255, 255, 255, 0.3);
 	}
 
 	.dots button {
 		@apply block w-2.5 h-2.5 rounded-full cursor-pointer
-		       bg-white/25 transition-all duration-300;
+		       bg-white/30 transition-all duration-300;
+	}
+
+	.dots button:hover {
+		@apply bg-white/60;
 	}
 
 	.dots button.active {
 		@apply bg-blue-300 w-6;
+		box-shadow: 0 0 10px 0 rgba(147, 197, 253, 0.55);
 	}
 </style>
