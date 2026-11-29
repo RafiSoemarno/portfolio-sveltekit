@@ -112,7 +112,7 @@
 			<span class="material-icons-round" aria-hidden="true">chevron_left</span>
 		</GlassButton>
 
-		<ul class="dots glass-face" role="tablist" aria-label="Choose a project">
+		<ul class="dots" role="tablist" aria-label="Choose a project">
 			{#each works as work, i}
 				<li role="presentation">
 					<button
@@ -200,29 +200,17 @@
 		@apply flex items-center justify-center gap-6 mt-6;
 	}
 
-	/* Same panel as the nav arrows and the hero CTA; the dots are the marks on
-	   the glass. */
+	/* Bare marks, no panel: the glass belongs to the arrows on either side. */
 	.dots {
-		@apply flex items-center gap-2.5 list-none m-0 rounded-full;
-		padding: 0.6rem 0.85rem;
-		transition: border-color 0.3s ease, box-shadow 0.3s ease;
-	}
-
-	.dots:hover {
-		border-color: rgba(255, 255, 255, 0.3);
+		@apply flex items-center gap-2.5 list-none p-0 m-0;
 	}
 
 	.dots button {
 		@apply block w-2.5 h-2.5 rounded-full cursor-pointer
-		       bg-white/30 transition-all duration-300;
-	}
-
-	.dots button:hover {
-		@apply bg-white/60;
+		       bg-white/25 transition-all duration-300;
 	}
 
 	.dots button.active {
 		@apply bg-blue-300 w-6;
-		box-shadow: 0 0 10px 0 rgba(147, 197, 253, 0.55);
 	}
 </style>
