@@ -2,6 +2,7 @@
 	import Skill from '$lib/components/Skill.svelte';
 	import Achievement from '$lib/components/Achievement.svelte';
 	import WorkCarousel from '$lib/components/WorkCarousel.svelte';
+	import GlassButton from '$lib/components/GlassButton.svelte';
 	import { triggerWarp } from '$lib/starfieldStore';
 	import type { PageData } from './$types';
 	import { spring } from 'svelte/motion';
@@ -58,7 +59,16 @@
 			I build functional web experiences.
 		</h1>
 		<div class="hero-cta" style="transform: translate3d({$drift.x * 6}px, {$drift.y * 6}px, 0);">
-			<button on:click={() => { triggerWarp(); scrollTo('work'); }}>See my work.</button>
+			<GlassButton
+				size="lg"
+				tone="accent"
+				on:click={() => {
+					triggerWarp();
+					scrollTo('work');
+				}}
+			>
+				See my work.
+			</GlassButton>
 		</div>
 	</div>
 </section>
@@ -169,50 +179,11 @@
 		will-change: transform;
 	}
 
-	/* Parallax carrier: keeps its own stacking context so the button's ::after
-	   glow (z-index: -1) can still paint behind the button itself. */
+	/* Parallax carrier: keeps its own stacking context so the CTA's bloom
+	   (z-index: -1) can still paint behind the button itself. */
 	.hero-cta {
 		@apply w-fit mx-auto;
 		will-change: transform;
-	}
-
-	button {
-		@apply relative w-fit font-semibold text-zinc-200 mx-auto p-4 rounded-2xl
-		       border-4 border-zinc-200 cursor-pointer
-		       transition-[background-color,color,border-color] duration-500;
-		font-size: var(--text-cta);
-	}
-
-	button:hover {
-		@apply text-zinc-900 bg-zinc-200;
-	}
-
-	button::after {
-		@apply transition-all duration-500 bg-blue-300;
-		content: '';
-		opacity: 0;
-		position: absolute;
-		z-index: -1;
-		filter: blur(25px);
-		inset: -3px;
-		border-radius: 1.25rem;
-		will-change: auto;
-		animation: glow 1.5s linear infinite;
-	}
-
-	button:hover::after {
-		opacity: 1;
-	}
-
-	@property --a {
-		syntax: '<angle>';
-		inherits: false;
-		initial-value: 0deg;
-	}
-
-	@keyframes glow {
-		from { --a: 0deg; }
-		to   { --a: 360deg; }
 	}
 
 	/* ══ About ══ */

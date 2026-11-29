@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Work } from '$lib/server/data';
+	import GlassButton from '$lib/components/GlassButton.svelte';
 
 	export let work: Work;
 	export let index: number;
@@ -22,10 +23,16 @@
 			</ul>
 		{/if}
 		{#if work.link}
-			<a href={work.link} target="_blank" rel="noopener noreferrer" class="project-link">
+			<GlassButton
+				size="sm"
+				tone="accent"
+				href={work.link}
+				target="_blank"
+				rel="noopener noreferrer"
+			>
 				<span class="material-icons-round align-middle" aria-hidden="true">open_in_new</span>
 				View project
-			</a>
+			</GlassButton>
 		{/if}
 	</div>
 </article>
@@ -83,10 +90,6 @@
 
 	.tech-list li {
 		@apply text-sm text-zinc-300 bg-white bg-opacity-10 rounded-full px-3 py-1;
-	}
-
-	.project-link {
-		@apply flex items-center gap-1 w-fit text-blue-300 hover:text-blue-200 transition-colors duration-200;
 	}
 </style>
 
