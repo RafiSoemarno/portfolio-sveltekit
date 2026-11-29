@@ -26,13 +26,16 @@
 	</menu>
 	<div class="meta">
 		<a href="mailto:soemarnorafi@gmail.com" target="_blank" rel="noopener noreferrer"
-			><span class="material-icons-round align-middle contact">mail</span> soemarnorafi@gmail.com</a
+			aria-label="Email soemarnorafi@gmail.com"
+			><span class="material-icons-round align-middle contact">mail</span><span class="meta-label">soemarnorafi@gmail.com</span></a
 		>
 		<a href="https://github.com/RafiSoemarno" target="_blank" rel="noopener noreferrer"
-			><span class="fab fa-github contact align-middle" /> RafiSoemarno</a
+			aria-label="GitHub: RafiSoemarno"
+			><span class="fab fa-github contact align-middle" /><span class="meta-label">RafiSoemarno</span></a
 		>
 		<a href="https://www.linkedin.com/in/rafi-soemarno/" target="_blank" rel="noopener noreferrer"
-			><span class="fab fa-linkedin contact align-middle" /> Rafi Soemarno</a
+			aria-label="LinkedIn: Rafi Soemarno"
+			><span class="fab fa-linkedin contact align-middle" /><span class="meta-label">Rafi Soemarno</span></a
 		>
 	</div>
 	<button
@@ -103,36 +106,65 @@
 		@apply fixed top-0 left-0 right-0 w-full;
 		z-index: 50;
 		background: linear-gradient(to bottom, rgba(24,24,27,0.7) 0%, transparent 100%);
+		-webkit-backdrop-filter: none;
 		backdrop-filter: none;
 		transition: background 0.2s ease, backdrop-filter 0.2s ease;
 	}
 
 	header.menu-open {
 		background: rgba(24, 24, 27, 0.25);
+		-webkit-backdrop-filter: blur(6px);
 		backdrop-filter: blur(6px);
 	}
 
 	.header-inner {
-		@apply flex p-8 pl-12;
+		@apply flex;
+		padding: var(--header-y) var(--header-r) var(--header-y) var(--header-x);
 		max-width: 1600px;
 		margin-inline: auto;
 		width: 100%;
 	}
 
 	.title {
-		@apply text-2xl text-zinc-100 font-bold;
+		@apply text-2xl text-zinc-100 font-bold whitespace-nowrap;
 	}
 
 	.link {
 		@apply text-xl text-zinc-100 self-end;
 	}
 
+	/* Fluid so the gaps, not the labels, absorb narrow screens. */
 	menu {
-		@apply flex mx-16 gap-16;
+		@apply flex;
+		margin-inline: clamp(1rem, 4vw, 4rem);
+		gap: clamp(1rem, 4vw, 4rem);
 	}
 
 	.meta {
 		@apply flex items-center text-zinc-100 self-end gap-6 ms-auto pr-10;
+	}
+
+	.meta a {
+		@apply flex items-center gap-2 whitespace-nowrap transition-colors duration-200;
+		&:hover {
+			@apply text-blue-200;
+		}
+	}
+
+	.meta-label {
+		@apply whitespace-nowrap;
+	}
+
+	/* Below the point where the full labels fit, the meta links collapse to
+	   their icons; the anchors keep their names through aria-label. */
+	@media (max-width: 1119px) {
+		.meta {
+			@apply gap-5 pr-0;
+		}
+
+		.meta-label {
+			@apply hidden;
+		}
 	}
 
 	.contact {
@@ -144,10 +176,6 @@
 	}
 
 	@media (max-width: 767px) {
-		.header-inner {
-			@apply p-4 pl-6;
-		}
-
 		menu {
 			@apply hidden;
 		}
@@ -160,12 +188,12 @@
 			@apply flex;
 		}
 	}
-
 	.mobile-menu {
 		@apply fixed left-0 right-0 flex flex-col text-zinc-100;
 		top: 64px;
 		z-index: 49;
 		background: rgba(24, 24, 27, 0.25);
+		-webkit-backdrop-filter: blur(6px);
 		backdrop-filter: blur(6px);
 		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 	}
@@ -188,11 +216,13 @@
 		z-index: 10;
 		background: rgba(255, 255, 255, 0.07);
 		border-top: 1px solid rgba(255, 255, 255, 0.08);
+		-webkit-backdrop-filter: blur(6px);
 		backdrop-filter: blur(6px);
 	}
 
 	.footer-inner {
-		@apply flex items-center justify-between gap-6 px-12 py-8 text-zinc-400;
+		@apply flex items-center justify-between gap-6 text-zinc-400;
+		padding: var(--header-y) var(--header-r) var(--header-y) var(--header-x);
 		max-width: 1600px;
 		margin-inline: auto;
 		width: 100%;
@@ -212,7 +242,7 @@
 
 	@media (max-width: 767px) {
 		.footer-inner {
-			@apply px-6 py-5 justify-end;
+			@apply justify-end;
 		}
 
 		.footer-name {
@@ -242,6 +272,7 @@
 	#cover {
 		@apply fixed inset-0 select-none pointer-events-none opacity-50;
 		background-image: radial-gradient(transparent, rgb(24, 24, 27) 90%);
+		-webkit-backdrop-filter: blur(4px);
 		backdrop-filter: blur(4px);
 		z-index: 2;
 	}

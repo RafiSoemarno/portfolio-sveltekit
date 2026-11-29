@@ -21,7 +21,6 @@
 	interface SkillData {
 		icon: string;
 		name: string;
-		level: number;
 	}
 
 	type LoadResult<T> = { ok: true; data: T } | { ok: false; error: string };
@@ -145,7 +144,7 @@
 					<h1>Loading...</h1>
 				{:else if skills.ok}
 					{#each skills.data as skill}
-						<Skill icon={skill.icon} name={skill.name} level={skill.level} />
+						<Skill icon={skill.icon} name={skill.name} />
 					{/each}
 				{:else}
 					<h1 class="load-error col-span-2">{skillsError}</h1>

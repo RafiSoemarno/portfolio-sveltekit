@@ -21,7 +21,7 @@
 	}
 
 	.icon-wrap {
-		@apply flex-shrink-0 w-10 h-10 rounded-xl bg-white bg-opacity-10 flex items-center justify-center;
+		@apply flex-shrink-0 w-10 h-10 rounded-xl bg-white bg-opacity-10 flex items-center justify-center text-zinc-100;
 		font-size: 20px;
 	}
 

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Skill from '$lib/components/Skill.svelte';
 	import Achievement from '$lib/components/Achievement.svelte';
-	import WorkCard from '$lib/components/WorkCard.svelte';
+	import WorkCarousel from '$lib/components/WorkCarousel.svelte';
 	import { triggerWarp } from '$lib/starfieldStore';
 	import type { PageData } from './$types';
 	import { spring } from 'svelte/motion';
@@ -106,7 +106,7 @@
 					<li class="loading">Loading…</li>
 				{:then skills}
 					{#each skills as skill}
-						<Skill icon={skill.icon} name={skill.name} level={skill.level} />
+						<Skill icon={skill.icon} name={skill.name} />
 					{/each}
 				{:catch}
 					<li class="error">Could not load skills data.</li>
@@ -123,11 +123,7 @@
 	<div class="section-content">
 		<section class="sub-section">
 			<h2 class="section-heading">Work</h2>
-			<div class="work-list">
-				{#each data.works as work, i}
-					<WorkCard {work} index={i} />
-				{/each}
-			</div>
+			<WorkCarousel works={data.works} />
 		</section>
 	</div>
 </section>
@@ -141,15 +137,35 @@
 	/* ══ Hero ══ */
 	#hero {
 		@apply flex items-center justify-center;
-		height: 100vh;
+		min-height: 100vh;
+		/* svh: the small viewport height, so a mobile toolbar cannot push the
+		   hero past the fold. min-height, not height, so large text can still
+		   grow the section instead of overflowing it. */
+		min-height: 100svh;
+	}
+
+	/* Portrait screens grow taller without growing their content, so a hero tied
+	   to the full viewport turns into a column of empty space. In portrait the
+	   hero tracks the width instead: capped at 50rem, the heading stays centred
+	   and the next section peeks in. Short screens never reach the cap, and
+	   landscape layouts (including desktop) keep the full viewport height. */
+	@media (orientation: portrait) {
+		#hero {
+			min-height: min(100svh, 50rem);
+		}
 	}
 
 	.hero-content {
-		@apply flex flex-col gap-12 w-full max-w-4xl mx-auto;
+		@apply flex flex-col w-full mx-auto;
+		max-width: var(--content-w);
+		padding-inline: var(--page-x);
+		gap: clamp(1.5rem, min(4vw, 5svh), 3rem);
 	}
 
 	h1 {
-		@apply text-6xl font-semibold text-center text-zinc-100 overflow-hidden;
+		@apply font-semibold text-center text-zinc-100 overflow-hidden;
+		font-size: var(--text-hero);
+		line-height: 1.1;
 		will-change: transform;
 	}
 
@@ -161,9 +177,10 @@
 	}
 
 	button {
-		@apply relative text-4xl w-fit font-semibold text-zinc-200 mx-auto p-4 rounded-2xl
+		@apply relative w-fit font-semibold text-zinc-200 mx-auto p-4 rounded-2xl
 		       border-4 border-zinc-200 cursor-pointer
 		       transition-[background-color,color,border-color] duration-500;
+		font-size: var(--text-cta);
 	}
 
 	button:hover {
@@ -201,13 +218,19 @@
 	/* ══ About ══ */
 	#about {
 		@apply flex flex-col;
-		min-height: 100vh;
-		padding: 6rem 2rem 0;
-		gap: 3rem;
+		/* No min-height: on a tall screen it padded the section out below the
+		   skills grid, leaving dead space before Work. The section now ends with
+		   its content, and #work's top padding sets the gap below it. */
+		padding: var(--section-y) var(--page-x) 0;
+		gap: var(--stack);
 	}
 
 	.section-content {
-		@apply flex flex-col gap-8 w-full max-w-4xl mx-auto;
+		@apply flex flex-col w-full mx-auto;
+		max-width: var(--content-w);
+		/* One token for the rhythm between the bio card, Education and Skills, and
+		   for the gap that follows the section (see #work below). */
+		gap: var(--gap-items);
 	}
 
 	.about-bio {
@@ -215,11 +238,14 @@
 	}
 
 	.greeting {
-		@apply text-5xl font-bold text-zinc-100;
+		@apply font-bold text-zinc-100;
+		font-size: var(--text-title);
+		line-height: 1.1;
 	}
 
 	.tagline {
-		@apply text-zinc-400 leading-relaxed text-lg;
+		@apply text-zinc-400 leading-relaxed;
+		font-size: clamp(1rem, min(1.6vw, 2svh), 1.125rem);
 	}
 
 	.status-list {
@@ -247,9 +273,10 @@
 		@apply flex flex-col gap-5 p-0 m-0;
 	}
 
+	/* Pills, not a fixed grid: with no level pips there is nothing to align, so
+	   each skill sizes to its own name and the row packs tight. */
 	.skill-grid {
-		@apply grid gap-3 p-0 m-0;
-		grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+		@apply flex flex-wrap gap-3 p-0 m-0;
 	}
 
 	.loading {
@@ -263,13 +290,13 @@
 	/* ══ Work ══ */
 	#work {
 		@apply flex flex-col;
-		min-height: 100vh;
-		padding: 2rem 2rem 3rem;
+		/* The top padding is the whole gap between the last About item and the
+		   Work heading, so it uses the same token as the item rhythm above. */
+		padding: var(--gap-items) var(--page-x) calc(var(--stack) * 1.5);
 		gap: 0;
-	}
-
-	.work-list {
-		@apply flex flex-col gap-5;
+		/* No overflow clipping here: #work lives inside main's 1600px column, so
+		   clipping at this level would cut the full-bleed deck 160px inside the
+		   screen edge. The deck clips itself; html clips the page. */
 	}
 </style>
 
