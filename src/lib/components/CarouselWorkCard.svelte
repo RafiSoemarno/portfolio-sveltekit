@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Work } from '$lib/server/data';
+	import GlassButton from './GlassButton.svelte';
 
 	export let work: Work;
 	export let position: number; // 1-based slot in the list
@@ -56,10 +57,16 @@
 				</ul>
 			{/if}
 			{#if work.link}
-				<a href={work.link} target="_blank" rel="noopener noreferrer" class="project-link">
+				<GlassButton
+					size="sm"
+					tone="accent"
+					href={work.link}
+					target="_blank"
+					rel="noopener noreferrer"
+				>
 					<span class="material-icons-round align-middle" aria-hidden="true">open_in_new</span>
 					View project
-				</a>
+				</GlassButton>
 			{/if}
 		</div>
 		<!-- Painted veil instead of plane opacity: opacity < 1 would turn the
@@ -203,10 +210,6 @@
 		.tech-list li {
 			@apply text-sm px-3;
 		}
-	}
-
-	.project-link {
-		@apply flex items-center gap-1 w-fit text-blue-300 hover:text-blue-200 transition-colors duration-200;
 	}
 
 	@media (prefers-reduced-motion: reduce) {

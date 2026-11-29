@@ -87,7 +87,8 @@
 		/* Scales down on narrow phones so the label never touches the edge. */
 		--pad-x: clamp(1.25rem, 5vw, 2.25rem);
 		--pad-y: clamp(0.75rem, 2.4vw, 1rem);
-		--fs: clamp(1.75rem, 11vw, 2.25rem);
+		/* Height-aware, and never as loud as the hero heading it sits under. */
+		--fs: var(--text-cta, clamp(1.75rem, 11vw, 2.25rem));
 		--bloom: 0.62;
 	}
 
