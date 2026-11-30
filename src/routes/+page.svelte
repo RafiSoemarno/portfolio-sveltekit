@@ -2,6 +2,7 @@
 	import Skill from '$lib/components/Skill.svelte';
 	import Achievement from '$lib/components/Achievement.svelte';
 	import WorkCarousel from '$lib/components/WorkCarousel.svelte';
+	import ContactSection from '$lib/components/ContactSection.svelte';
 	import GlassButton from '$lib/components/GlassButton.svelte';
 	import { triggerWarp } from '$lib/starfieldStore';
 	import type { PageData } from './$types';
@@ -11,10 +12,10 @@
 	export let data: PageData;
 
 	const status = [
-		{ icon: 'school',      text: 'Binus International' },
-		{ icon: 'biotech',     text: 'Business Information Systems' },
+		{ icon: 'school', text: 'Binus International' },
+		{ icon: 'biotech', text: 'Business Information Systems' },
 		{ icon: 'location_on', text: 'Bogor, Indonesia' },
-		{ icon: 'language',    text: 'English & Bahasa Indonesia' }
+		{ icon: 'language', text: 'English & Bahasa Indonesia' }
 	];
 
 	function scrollTo(id: string) {
@@ -41,9 +42,15 @@
 
 <svelte:head>
 	<title>Rafi Soemarno</title>
-	<meta name="description" content="Portfolio of Rafi Soemarno — developer building functional web experiences." />
+	<meta
+		name="description"
+		content="Portfolio of Rafi Soemarno — developer building functional web experiences."
+	/>
 	<meta property="og:title" content="Rafi Soemarno" />
-	<meta property="og:description" content="Portfolio of Rafi Soemarno — developer building functional web experiences." />
+	<meta
+		property="og:description"
+		content="Portfolio of Rafi Soemarno — developer building functional web experiences."
+	/>
 	<meta property="og:type" content="website" />
 </svelte:head>
 
@@ -81,13 +88,16 @@
 		<div class="about-bio glass">
 			<p class="greeting">Hi, I'm Rafi.</p>
 			<p class="tagline">
-				I'm a Business Information Systems student at Binus International, based in Bogor, Indonesia.
-				I enjoy building clean, functional web experiences — from thoughtful UI to solid backends.
+				I'm a Business Information Systems student at Binus International, based in Bogor,
+				Indonesia. I enjoy building clean, functional web experiences — from thoughtful UI to solid
+				backends.
 			</p>
 			<ul class="status-list">
 				{#each status as item}
 					<li>
-						<span class="material-icons-round status-icon select-none" aria-hidden="true">{item.icon}</span>
+						<span class="material-icons-round status-icon select-none" aria-hidden="true"
+							>{item.icon}</span
+						>
 						<span>{item.text}</span>
 					</li>
 				{/each}
@@ -137,6 +147,11 @@
 		</section>
 	</div>
 </section>
+
+<!-- ══════════════════════════════════════════
+     CONTACT
+══════════════════════════════════════════ -->
+<ContactSection />
 
 <style lang="postcss">
 	/* ── Shared ── */
@@ -270,4 +285,3 @@
 		   screen edge. The deck clips itself; html clips the page. */
 	}
 </style>
-
