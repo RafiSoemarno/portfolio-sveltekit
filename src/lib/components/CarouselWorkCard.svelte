@@ -82,6 +82,7 @@
 	.plane {
 		@apply absolute top-1/2 left-1/2;
 		width: var(--card-w, clamp(20rem, min(62vw, 74vh), 52rem));
+		width: var(--card-w, clamp(20rem, min(62vw, 74svh), 52rem));
 		/* The card is a drag surface: don't let a drag select its text. */
 		user-select: none;
 		-webkit-user-select: none;

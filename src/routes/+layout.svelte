@@ -231,12 +231,18 @@
 	/* No page footer: the contact section closes the page with its signature. */
 
 	.base-background {
-		@apply fixed inset-0 bg-zinc-900;
+		@apply fixed top-0 left-0 right-0 bg-zinc-900;
+		/* Backdrop layers cover the large viewport so their box never resizes
+		   while a mobile toolbar slides (fixed elements otherwise do). */
+		height: 100vh;
+		height: 100lvh;
 		z-index: 0;
 	}
 
 	#cover {
-		@apply fixed inset-0 select-none pointer-events-none opacity-50;
+		@apply fixed top-0 left-0 right-0 select-none pointer-events-none opacity-50;
+		height: 100vh;
+		height: 100lvh;
 		background-image: radial-gradient(transparent, rgb(24, 24, 27) 90%);
 		-webkit-backdrop-filter: blur(4px);
 		backdrop-filter: blur(4px);
@@ -250,7 +256,9 @@
 	}
 
 	.gradient-background {
-		@apply fixed inset-0 opacity-20 pointer-events-none;
+		@apply fixed top-0 left-0 right-0 opacity-20 pointer-events-none;
+		height: 100vh;
+		height: 100lvh;
 		z-index: 3;
 		background: linear-gradient(var(--deg), #18181b 50%, #8ec5ff, #a3b3ff);
 		background-size: 180% 180%;
