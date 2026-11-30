@@ -1,8 +1,14 @@
 [
-  { "icon": "fab fa-js", "name": "JavaScript" },
-  { "icon": "fab fa-html5", "name": "HTML / CSS" },
-  { "icon": "fab fa-react", "name": "React" },
-  { "icon": "fab fa-node-js", "name": "Node.js" },
-  { "icon": "fab fa-python", "name": "Python" },
-  { "icon": "fab fa-git-alt", "name": "Git" }
+  { "icon": "fab fa-js", "name": "JavaScript", "category": "Languages" },
+  { "icon": "fab fa-html5", "name": "HTML / CSS", "category": "Languages" },
+  { "icon": "material-icons-round", "glyph": "data_object", "name": "TypeScript", "category": "Languages" },
+  { "icon": "fab fa-python", "name": "Python", "category": "Languages" },
+  { "icon": "fab fa-react", "name": "React", "category": "Frameworks & libraries" },
+  { "icon": "material-icons-round", "glyph": "bolt", "name": "SvelteKit", "category": "Frameworks & libraries" },
+  { "icon": "material-icons-round", "glyph": "speed", "name": "FastAPI", "category": "Frameworks & libraries" },
+  { "icon": "material-icons-round", "glyph": "style", "name": "TailwindCSS", "category": "Frameworks & libraries" },
+  { "icon": "material-icons-round", "glyph": "view_in_ar", "name": "Three.js", "category": "Frameworks & libraries" },
+  { "icon": "fab fa-node-js", "name": "Node.js", "category": "Platform & tooling" },
+  { "icon": "fab fa-git-alt", "name": "Git", "category": "Platform & tooling" },
+  { "icon": "material-icons-round", "glyph": "storage", "name": "PostgreSQL", "category": "Platform & tooling" }
 ]
