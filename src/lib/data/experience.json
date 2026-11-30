@@ -1,0 +1,14 @@
+[
+	{
+		"icon": { "class": "material-icons-round", "name": "work" },
+		"company": "PT Denso Indonesia",
+		"role": "Information Systems Intern",
+		"location": "Bekasi Regency, West Java",
+		"date": "Dec 2025 – May 2026",
+		"highlights": [
+			"Digitized internal business processes across departments by building Power Apps and Power Automate flows integrated with the internal Microsoft 365 and Azure environment.",
+			"Led business-process automation for procurement and business planning — application forms, review and approval systems, and automated notifications — reducing costs and lead times."
+		],
+		"stack": ["Power Apps", "Power Automate", "Microsoft 365", "Azure"]
+	}
+]

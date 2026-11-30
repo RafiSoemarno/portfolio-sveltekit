@@ -1,11 +1,13 @@
 <script lang="ts">
 	import Skill from '$lib/components/Skill.svelte';
 	import Achievement from '$lib/components/Achievement.svelte';
+	import ExperienceItem from '$lib/components/ExperienceItem.svelte';
+	import Publication from '$lib/components/Publication.svelte';
 	import WorkCarousel from '$lib/components/WorkCarousel.svelte';
 	import ContactSection from '$lib/components/ContactSection.svelte';
 	import GlassButton from '$lib/components/GlassButton.svelte';
 	import { triggerWarp } from '$lib/starfieldStore';
-	import { achievements, skills, works } from '$lib/data';
+	import { achievements, experiences, publications, skills, works } from '$lib/data';
 	import type { Skill as SkillData } from '$lib/data/types';
 	import { spring } from 'svelte/motion';
 	import { browser } from '$app/environment';
@@ -51,7 +53,7 @@
 	}
 
 	const status = [
-		{ icon: 'school', text: 'Binus International' },
+		{ icon: 'school', text: 'Bina Nusantara University' },
 		{ icon: 'biotech', text: 'Business Information Systems' },
 		{ icon: 'location_on', text: 'Bogor, Indonesia' },
 		{ icon: 'language', text: 'English & Bahasa Indonesia' }
@@ -80,9 +82,9 @@
 <svelte:window on:mousemove={tiltToPointer} />
 
 <svelte:head>
-	<title>Rafi Soemarno</title>
+	<title>Bismani Rafi Lusadi Soemarno</title>
 	<meta name="description" content="Full-stack developer building with agents." />
-	<meta property="og:title" content="Rafi Soemarno" />
+	<meta property="og:title" content="Bismani Rafi Lusadi Soemarno" />
 	<meta property="og:description" content="Full-stack developer building with agents." />
 	<meta property="og:type" content="website" />
 </svelte:head>
@@ -121,7 +123,7 @@
 		<div class="about-bio glass">
 			<p class="greeting">Hi, I'm Rafi.</p>
 			<p class="tagline">
-				I'm a Business Information Systems student at Binus International, based in Bogor,
+				I'm a Business Information Systems graduate from Bina Nusantara University, based in Bogor,
 				Indonesia. I enjoy building clean, functional web experiences — from thoughtful UI to solid
 				backends.
 			</p>
@@ -138,10 +140,28 @@
 		</div>
 
 		<section class="sub-section">
+			<h2 class="section-heading">Experience</h2>
+			<ul class="timeline">
+				{#each experiences as experience}
+					<ExperienceItem {experience} />
+				{/each}
+			</ul>
+		</section>
+
+		<section class="sub-section">
 			<h2 class="section-heading">Education</h2>
 			<ul class="timeline">
 				{#each achievements as achievement}
 					<Achievement icon={achievement.icon} name={achievement.name} date={achievement.date} />
+				{/each}
+			</ul>
+		</section>
+
+		<section class="sub-section">
+			<h2 class="section-heading">Research &amp; Publications</h2>
+			<ul class="timeline">
+				{#each publications as publication}
+					<Publication {publication} />
 				{/each}
 			</ul>
 		</section>

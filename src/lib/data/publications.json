@@ -1,0 +1,12 @@
+[
+	{
+		"title": "Data-Driven Modeling for Tsunami Forecasting",
+		"type": "Published paper",
+		"description": "Models tsunami wave propagation using historical buoy and earthquake data to forecast time of impact and the extent of inland runup based on an earthquake's profile and proximity to shore."
+	},
+	{
+		"title": "Multiple Ingredient Substitution using Hypergraphs and Random Walks",
+		"type": "Thesis",
+		"description": "Identifies substitute ingredients from flavor profiles, recipe co-occurrences, and user-verified substitutability data, folding hypergraph structure into a machine-learning pipeline through random walks."
+	}
+]

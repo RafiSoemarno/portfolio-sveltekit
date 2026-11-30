@@ -6,9 +6,10 @@
 </script>
 
 <svelte:head>
-	<title>Rafi Soemarno</title>
+	<title>Bismani Rafi Lusadi Soemarno</title>
 	<meta name="description" content="Full-stack developer building with agents." />
-	<meta property="og:title" content="Rafi Soemarno" />
+	<meta name="author" content="Bismani Rafi Lusadi Soemarno" />
+	<meta property="og:title" content="Bismani Rafi Lusadi Soemarno" />
 	<meta property="og:description" content="Full-stack developer building with agents." />
 	<meta property="og:type" content="website" />
 	<link rel="stylesheet" href="/fonts/quicksand.css" />

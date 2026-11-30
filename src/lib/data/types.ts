@@ -9,6 +9,26 @@ export interface Achievement {
 	date: string;
 }
 
+export interface Experience {
+	icon: AchievementIcon;
+	company: string;
+	role: string;
+	location?: string;
+	date: string;
+	highlights: string[];
+	stack?: string[];
+}
+
+export interface Publication {
+	title: string;
+	/** Short label, e.g. "Published paper" or "Thesis". */
+	type: string;
+	description: string;
+	venue?: string;
+	year?: string;
+	link?: string;
+}
+
 export interface Skill {
 	/** Font class for the icon, e.g. "fab fa-js" or "material-icons-round". */
 	icon: string;
