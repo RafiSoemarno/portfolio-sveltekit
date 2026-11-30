@@ -8,29 +8,22 @@ date: 2026-08-08
 
 > [!success] Shipped
 > **M2 layout, no page footer.** The page now ends on a dedicated `#contact`
-> section: heading, CV card, three channel tiles with the email weighted above
-> the socials, and one signature row. The standalone footer is gone; the
-> prototype routes have been removed.
-
-## What it looks like
-
-The end of the page on desktop:
-
-![Implemented contact section, desktop](contact/implemented-desktop.webp)
-
-On mobile:
-
-![Implemented contact section, mobile](contact/implemented-mobile.webp)
+> section: heading, three channel tiles with the email weighted above the
+> socials, and one signature row. The standalone footer is gone; the prototype
+> routes have been removed.
+>
+> The CV card ships with the current `static/cv.pdf`. Refresh that file when an
+> updated CV is ready; the card and its download action stay unchanged.
 
 ## What shipped
 
-- `src/lib/components/ContactSection.svelte` — the section: eyebrow, pitch, CV
-  card, channel tiles, signature. Card material is `.glass`; the CV card carries
-  the accent cast; micro labels use zinc-400 so they clear AA at 12 px.
+- `src/lib/components/ContactSection.svelte` — the section: eyebrow, pitch,
+  channel tiles, signature. Card material is `.glass`; micro labels use zinc-400
+  so they clear AA at 12 px.
 - `src/routes/+page.svelte` — renders the section after `#work`.
 - `src/routes/+layout.svelte` — footer removed, `Contact` added to the desktop
   menu and the mobile menu.
-- `static/cv.pdf` — **placeholder**. Replace it with the real CV.
+- `static/cv.pdf` — the downloadable CV.
 
 Details worth knowing:
 
@@ -59,8 +52,9 @@ missing — identity, location, year — at 44 px of height.
 
 ## Open item
 
-`static/cv.pdf` is a generated placeholder that says so. Replace the file; the
-"PDF · 1 page" note should match whatever the real CV turns out to be.
+The current CV is a demo copy and is due for a refresh. Replace
+`static/cv.pdf` with the latest version; the card, download action, and
+"PDF · 1 page" note stay unchanged.
 
 <details>
 <summary>Earlier rounds — placements and mixes</summary>
@@ -110,8 +104,8 @@ zinc-500 / 12 px measured 3.24:1, below AA. zinc-400 gives 6.1:1.
 src/lib/components/ContactSection.svelte   new
 src/routes/+page.svelte                    renders the section
 src/routes/+layout.svelte                  footer removed, nav link added
-static/cv.pdf                              placeholder, replace
-docs/prototypes/contact/*.webp             screenshots above
+static/cv.pdf                              downloadable CV
+docs/prototypes/contact/mix-*.webp         earlier-round screenshots
 ```
 
 Removed: `src/routes/prototypes/**`, `src/lib/proto/**`.

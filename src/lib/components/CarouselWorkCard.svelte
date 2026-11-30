@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Work } from '$lib/server/data';
+	import type { Work } from '$lib/data/types';
 	import GlassButton from './GlassButton.svelte';
 
 	export let work: Work;

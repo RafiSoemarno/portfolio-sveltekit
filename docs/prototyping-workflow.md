@@ -43,12 +43,9 @@ Notes from the button-spectrum pass:
 - **Install deps first.** Worktrees start with no `node_modules`. `npm install`
   works; npm may print `allow-scripts` warnings for `esbuild` / `@sveltejs/kit`
   postinstalls but `vite build` / `svelte-check` still run correctly.
-- **`svelte-check` needs env vars.** `src/lib/server/data.ts` imports
-  `DB_URL` / `API_KEY` from `$env/static/private`. Without a `.env` they are
-  "no exported member" errors. `.env` is gitignored — create one locally. There is
-  **no committed `.env.example`** (despite the `!.env.example` entry in
-  `.gitignore`), so write the file yourself; any placeholder value works for
-  check/build: `DB_URL=…`, `API_KEY=…`.
+- **No environment variables are needed.** Content lives in
+  `src/lib/data/*.json`, so `npm run check` and `npm run build` work from a clean
+  checkout.
 - **Port collisions across worktrees are normal — and the tracked default can be
   one of them.** Observed in one session: 5173, 5174 **and 5180** all held by other
   threads. The stored config defaulted to 5180, which belonged to the _earlier
@@ -96,8 +93,8 @@ Notes from the button-spectrum pass:
    - `src/routes/prototypes/<thing>/+page.svelte` — polished variations.
    - `src/routes/prototypes/lab/+page.svelte` — rough, self-contained experiments.
      Add `<meta name="robots" content="noindex" />` and clear "safe to delete" notes.
-   - These routes do **not** break `npm run build`: only the root page sets
-     `prerender = true`, and the `index.html` fallback covers the rest.
+   - These routes do **not** break `npm run build`: the `index.html` fallback
+     covers all routes.
 4. **Wire the dev server on a free port** (§2), then confirm the response is _your_
    app — check `<title>` / a unique string, not just an HTTP 200.
 5. **Verify visually** with the cached Chromium (§5): full-page shots for layout

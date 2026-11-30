@@ -5,11 +5,10 @@
 	import ContactSection from '$lib/components/ContactSection.svelte';
 	import GlassButton from '$lib/components/GlassButton.svelte';
 	import { triggerWarp } from '$lib/starfieldStore';
-	import type { PageData } from './$types';
+	import { achievements, skills, works } from '$lib/data';
+	import type { Skill as SkillData } from '$lib/data/types';
 	import { spring } from 'svelte/motion';
 	import { browser } from '$app/environment';
-
-	export let data: PageData;
 
 	// Skills filter Work: multi-select, OR semantics — a work shows when it
 	// demonstrates any selected skill. The Set is replaced on every change, never
@@ -29,22 +28,20 @@
 
 	$: filteredWorks =
 		selected.size === 0
-			? data.works
-			: data.works.filter((work) => work.skills?.some((skill) => selected.has(skill)));
+			? works
+			: works.filter((work) => work.skills?.some((skill) => selected.has(skill)));
 
 	// The carousel owns its index and pan, so a changed result set gets a fresh
 	// deck instead of clamping a stale one: remount whenever the selection moves.
 	$: filterKey = [...selected].sort().join('|');
 
-	type Chip = { icon: string; glyph?: string; name: string; category?: string };
-
 	// Categories in the order the data lists them, so skills.json owns the order and
 	// there is no second list to keep in sync.
-	function groupSkills(list: Chip[]) {
-		const groups: { category: string; skills: Chip[] }[] = [];
+	function groupSkills(list: SkillData[]) {
+		const groups: { category: string; skills: SkillData[] }[] = [];
 		for (const skill of list) {
-			// An uncategorised skill (older Supabase data) joins one unlabelled group
-			// rather than inventing an "Other" heading.
+			// An uncategorised skill joins one unlabelled group rather than
+			// inventing an "Other" heading.
 			const category = skill.category ?? '';
 			const group = groups.find((entry) => entry.category === category);
 			if (group) group.skills.push(skill);
@@ -84,15 +81,9 @@
 
 <svelte:head>
 	<title>Rafi Soemarno</title>
-	<meta
-		name="description"
-		content="Portfolio of Rafi Soemarno — developer building functional web experiences."
-	/>
+	<meta name="description" content="Full-stack developer building with agents." />
 	<meta property="og:title" content="Rafi Soemarno" />
-	<meta
-		property="og:description"
-		content="Portfolio of Rafi Soemarno — developer building functional web experiences."
-	/>
+	<meta property="og:description" content="Full-stack developer building with agents." />
 	<meta property="og:type" content="website" />
 </svelte:head>
 
@@ -105,7 +96,7 @@
 			style="transform: perspective(800px) translate3d({$tilt.x * 12}px, {$tilt.y * 12}px, 0)
 				rotateY({$tilt.x * 4}deg) rotateX({$tilt.y * -4}deg);"
 		>
-			I build functional web experiences.
+			Full-stack developer building with agents.
 		</h1>
 		<div class="hero-cta" style="transform: translate3d({$drift.x * 6}px, {$drift.y * 6}px, 0);">
 			<GlassButton
@@ -149,49 +140,37 @@
 		<section class="sub-section">
 			<h2 class="section-heading">Education</h2>
 			<ul class="timeline">
-				{#await data.streamed.achievements}
-					<li class="loading">Loading…</li>
-				{:then achievements}
-					{#each achievements as achievement}
-						<Achievement icon={achievement.icon} name={achievement.name} date={achievement.date} />
-					{/each}
-				{:catch}
-					<li class="error">Could not load education data.</li>
-				{/await}
+				{#each achievements as achievement}
+					<Achievement icon={achievement.icon} name={achievement.name} date={achievement.date} />
+				{/each}
 			</ul>
 		</section>
 
 		<section class="sub-section">
 			<h2 class="section-heading">Skills</h2>
 			<div class="skill-panel glass" role="group" aria-label="Skills">
-				{#await data.streamed.skills}
-					<p class="loading">Loading…</p>
-				{:then skills}
-					{#each groupSkills(skills) as group}
-						<div class="skill-row">
-							{#if group.category}
-								<span class="skill-group-label">{group.category}</span>
-							{/if}
-							<ul class="skill-grid" aria-label={group.category}>
-								{#each group.skills as skill}
-									<Skill
-										icon={skill.icon}
-										glyph={skill.glyph}
-										name={skill.name}
-										active={selected.has(skill.name)}
-										on:click={() => toggleSkill(skill.name)}
-									/>
-								{/each}
-							</ul>
-						</div>
-					{/each}
-				{:catch}
-					<p class="error">Could not load skills data.</p>
-				{/await}
+				{#each groupSkills(skills) as group}
+					<div class="skill-row">
+						{#if group.category}
+							<span class="skill-group-label">{group.category}</span>
+						{/if}
+						<ul class="skill-grid" aria-label={group.category}>
+							{#each group.skills as skill}
+								<Skill
+									icon={skill.icon}
+									glyph={skill.glyph}
+									name={skill.name}
+									active={selected.has(skill.name)}
+									on:click={() => toggleSkill(skill.name)}
+								/>
+							{/each}
+						</ul>
+					</div>
+				{/each}
 				<div class="skill-status" aria-live="polite">
 					<span class="skill-status-text">
 						{#if selected.size > 0}
-							Showing {filteredWorks.length} of {data.works.length}
+							Showing {filteredWorks.length} of {works.length}
 						{:else}
 							Select skills to filter work
 						{/if}
@@ -410,14 +389,6 @@
 		@apply flex flex-wrap gap-3 p-0 m-0;
 		flex: 1 1 auto;
 		min-width: 0;
-	}
-
-	.loading {
-		@apply text-zinc-600 text-sm list-none animate-pulse;
-	}
-
-	.error {
-		@apply text-red-400 text-sm list-none;
 	}
 
 	/* ══ Work ══ */

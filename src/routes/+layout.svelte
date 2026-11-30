@@ -7,15 +7,9 @@
 
 <svelte:head>
 	<title>Rafi Soemarno</title>
-	<meta
-		name="description"
-		content="Portfolio of Rafi Soemarno — developer building functional web experiences."
-	/>
+	<meta name="description" content="Full-stack developer building with agents." />
 	<meta property="og:title" content="Rafi Soemarno" />
-	<meta
-		property="og:description"
-		content="Portfolio of Rafi Soemarno — developer building functional web experiences."
-	/>
+	<meta property="og:description" content="Full-stack developer building with agents." />
 	<meta property="og:type" content="website" />
 	<link rel="stylesheet" href="/fonts/quicksand.css" />
 	<link rel="stylesheet" href="/fonts/material-icons-round.css" />

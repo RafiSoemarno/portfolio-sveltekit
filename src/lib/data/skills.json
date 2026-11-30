@@ -1,14 +1,104 @@
 [
-  { "icon": "fab fa-js", "name": "JavaScript", "category": "Languages" },
-  { "icon": "fab fa-html5", "name": "HTML / CSS", "category": "Languages" },
-  { "icon": "material-icons-round", "glyph": "data_object", "name": "TypeScript", "category": "Languages" },
-  { "icon": "fab fa-python", "name": "Python", "category": "Languages" },
-  { "icon": "fab fa-react", "name": "React", "category": "Frameworks & libraries" },
-  { "icon": "material-icons-round", "glyph": "bolt", "name": "SvelteKit", "category": "Frameworks & libraries" },
-  { "icon": "material-icons-round", "glyph": "speed", "name": "FastAPI", "category": "Frameworks & libraries" },
-  { "icon": "material-icons-round", "glyph": "style", "name": "TailwindCSS", "category": "Frameworks & libraries" },
-  { "icon": "material-icons-round", "glyph": "view_in_ar", "name": "Three.js", "category": "Frameworks & libraries" },
-  { "icon": "fab fa-node-js", "name": "Node.js", "category": "Platform & tooling" },
-  { "icon": "fab fa-git-alt", "name": "Git", "category": "Platform & tooling" },
-  { "icon": "material-icons-round", "glyph": "storage", "name": "PostgreSQL", "category": "Platform & tooling" }
+	{ "icon": "fab fa-js", "name": "JavaScript", "category": "Languages" },
+	{ "icon": "fab fa-html5", "name": "HTML / CSS", "category": "Languages" },
+	{
+		"icon": "material-icons-round",
+		"glyph": "data_object",
+		"name": "TypeScript",
+		"category": "Languages"
+	},
+	{ "icon": "fab fa-python", "name": "Python", "category": "Languages" },
+	{ "icon": "fab fa-php", "name": "PHP", "category": "Languages" },
+	{ "icon": "fab fa-java", "name": "Java", "category": "Languages" },
+	{ "icon": "fab fa-react", "name": "React", "category": "Frameworks & libraries" },
+	{
+		"icon": "material-icons-round",
+		"glyph": "bolt",
+		"name": "SvelteKit",
+		"category": "Frameworks & libraries"
+	},
+	{ "icon": "fab fa-laravel", "name": "Laravel", "category": "Frameworks & libraries" },
+	{
+		"icon": "material-icons-round",
+		"glyph": "speed",
+		"name": "FastAPI",
+		"category": "Frameworks & libraries"
+	},
+	{
+		"icon": "material-icons-round",
+		"glyph": "style",
+		"name": "TailwindCSS",
+		"category": "Frameworks & libraries"
+	},
+	{
+		"icon": "material-icons-round",
+		"glyph": "view_in_ar",
+		"name": "Three.js",
+		"category": "Frameworks & libraries"
+	},
+	{
+		"icon": "material-icons-round",
+		"glyph": "route",
+		"name": "Express",
+		"category": "Frameworks & libraries"
+	},
+	{
+		"icon": "material-icons-round",
+		"glyph": "desktop_windows",
+		"name": "Electron",
+		"category": "Frameworks & libraries"
+	},
+	{ "icon": "fab fa-node-js", "name": "Node.js", "category": "Platform & tooling" },
+	{ "icon": "fab fa-git-alt", "name": "Git", "category": "Platform & tooling" },
+	{
+		"icon": "material-icons-round",
+		"glyph": "storage",
+		"name": "PostgreSQL",
+		"category": "Platform & tooling"
+	},
+	{
+		"icon": "material-icons-round",
+		"glyph": "table_rows",
+		"name": "MySQL",
+		"category": "Platform & tooling"
+	},
+	{
+		"icon": "material-icons-round",
+		"glyph": "eco",
+		"name": "MongoDB",
+		"category": "Platform & tooling"
+	},
+	{ "icon": "fab fa-docker", "name": "Docker", "category": "Platform & tooling" },
+	{
+		"icon": "material-icons-round",
+		"glyph": "cloud",
+		"name": "Cloudflare Workers",
+		"category": "Platform & tooling"
+	},
+	{
+		"icon": "material-icons-round",
+		"glyph": "dns",
+		"name": "D1",
+		"category": "Platform & tooling"
+	},
+	{
+		"icon": "material-icons-round",
+		"glyph": "cloud_upload",
+		"name": "R2",
+		"category": "Platform & tooling"
+	},
+	{ "icon": "fab fa-stripe", "name": "Stripe", "category": "Platform & tooling" },
+	{ "icon": "fab fa-android", "name": "Android", "category": "Platform & tooling" },
+	{
+		"icon": "material-icons-round",
+		"glyph": "memory",
+		"name": "Arduino",
+		"category": "Platform & tooling"
+	},
+	{
+		"icon": "material-icons-round",
+		"glyph": "auto_awesome",
+		"name": "Gemini API",
+		"category": "Platform & tooling"
+	}
 ]

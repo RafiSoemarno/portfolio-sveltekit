@@ -3,7 +3,7 @@
 	import { cubicOut } from 'svelte/easing';
 	import { onMount } from 'svelte';
 	import { browser } from '$app/environment';
-	import type { Work } from '$lib/server/data';
+	import type { Work } from '$lib/data/types';
 	import CarouselWorkCard from './CarouselWorkCard.svelte';
 	import GlassButton from './GlassButton.svelte';
 

@@ -2,11 +2,9 @@
 	/**
 	 * ContactSection — the page's terminus.
 	 *
-	 * Contact, then the CV, then the channels. The CV is the only document the
-	 * site hands over, so it gets card framing and the accent cast; the email
-	 * tile is sized above the social tiles because starting a conversation is
-	 * the likelier intent. A signature row closes the page, so no separate
-	 * footer is needed.
+	 * Contact heading, then the CV, then the channels. The email tile is sized
+	 * above the social tiles because starting a conversation is the likelier
+	 * intent. A signature row closes the page, so no separate footer is needed.
 	 */
 	import GlassButton from '$lib/components/GlassButton.svelte';
 
@@ -62,8 +60,8 @@
 				</span>
 				<h3 class="cv-title">Rafi Soemarno</h3>
 				<p class="cv-sub">
-					Business Information Systems at Binus International. Education, projects, and the stack I
-					build with, on one page.
+					Full-stack developer across web, cloud, and agentic workflows. Education, selected
+					projects, and the stack I build with, on one page.
 				</p>
 			</div>
 			<div class="cv-action">

@@ -1,8 +1,57 @@
 [
 	{
+		"title": "LUXINDO — PT. Luxindo Artha Perkasa",
+		"description": "Corporate site for a Jakarta security-systems and auto-ID distributor. Bilingual SvelteKit on Cloudflare Workers, with D1-backed content, R2 media, and an Access-protected CMS.",
+		"image": "/works/luxindo.webp",
+		"skills": ["SvelteKit", "TypeScript", "TailwindCSS", "Cloudflare Workers", "D1", "R2"],
+		"link": "https://ptluxindo.com/"
+	},
+	{
+		"title": "EPCON-H Recruitment Site",
+		"description": "Recruitment site and role-gated wiki for a Star Citizen community. SvelteKit on Cloudflare Workers with D1 pages, R2 media, revision history, and Discord OAuth.",
+		"image": "/works/epcon.webp",
+		"skills": ["SvelteKit", "TypeScript", "TailwindCSS", "Cloudflare Workers", "D1", "R2"],
+		"link": "https://epcon.soemarnorafi.workers.dev/"
+	},
+	{
+		"title": "SvelteKit D1 CMS",
+		"description": "A complete content site and custom admin on Cloudflare Workers: D1 drafts and revisions, R2 media, signed previews, and bilingual public pages.",
+		"image": "/works/sveltekit-d1-cms.webp",
+		"skills": ["SvelteKit", "TypeScript", "TailwindCSS", "Cloudflare Workers", "D1", "R2"],
+		"link": "https://github.com/RafiSoemarno/sveltekit-d1-cms"
+	},
+	{
+		"title": "Billing Engine",
+		"description": "Multi-tenant billing service with plan quotas, idempotent metered usage, Stripe test-mode checkout, and deduplicated webhooks. Built around the failure modes that matter.",
+		"image": "/works/billing-engine.webp",
+		"skills": ["TypeScript", "Node.js", "Express", "PostgreSQL", "Stripe", "Docker"],
+		"link": "https://github.com/RafiSoemarno/billing-engine"
+	},
+	{
+		"title": "SmartWaste",
+		"description": "IoT reverse-vending recycling bin: Arduino hardware, a Java Android companion app, a Laravel API, and a SvelteKit storefront sharing one MySQL database.",
+		"image": "/works/smartwaste.webp",
+		"skills": ["PHP", "Laravel", "SvelteKit", "MySQL", "Java", "Android", "Arduino"],
+		"link": "https://github.com/RafiSoemarno/smartwaste"
+	},
+	{
+		"title": "Komputerin",
+		"description": "Classroom chatbot demo for a fictional custom-PC store. SvelteKit server actions send each question to Gemini with a domain-scoped system prompt.",
+		"image": "/works/komputerin.webp",
+		"skills": ["SvelteKit", "JavaScript", "TailwindCSS", "Gemini API"],
+		"link": "https://github.com/RafiSoemarno/komputerin"
+	},
+	{
+		"title": "Ohlala Inventory",
+		"description": "Inventory management prototype for a Jakarta cafe: Electron desktop client, Express API, and MongoDB, replacing spreadsheet-based stock workflows.",
+		"image": "/works/ohlala-prototype.webp",
+		"skills": ["JavaScript", "Electron", "Express", "MongoDB"],
+		"link": "https://github.com/RafiSoemarno/ohlala-prototype"
+	},
+	{
 		"title": "Portfolio Site",
-		"description": "This very site — a personal portfolio built with SvelteKit, Three.js, and TailwindCSS. Features a procedural starfield background and smooth page transitions.",
-		"image": "https://placehold.co/800x500",
+		"description": "This very site — a personal portfolio built with SvelteKit, Three.js, and TailwindCSS. Procedural starfield, filterable work carousel, and client-rendered routing.",
+		"image": "/works/portfolio.webp",
 		"skills": [
 			"SvelteKit",
 			"Three.js",
@@ -13,17 +62,5 @@
 			"Git"
 		],
 		"link": "https://github.com/RafiSoemarno/portfolio-sveltekit"
-	},
-	{
-		"title": "Project Two",
-		"description": "A short description of the second project. What problem it solved, what you built, and what you learned.",
-		"image": "https://placehold.co/800x500",
-		"skills": ["JavaScript", "React", "Node.js", "PostgreSQL"]
-	},
-	{
-		"title": "Project Three",
-		"description": "A short description of the third project. Replace this with real content once the data layer is connected.",
-		"image": "https://placehold.co/800x500",
-		"skills": ["Python", "FastAPI", "Node.js"]
 	}
 ]

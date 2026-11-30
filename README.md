@@ -1,35 +1,36 @@
 # Portfolio - SvelteKit
 
-A modern, interactive portfolio website built with [SvelteKit](https://kit.svelte.dev/) and styled with [Tailwind CSS](https://tailwindcss.com/). This project showcases a professional portfolio with smooth animations, 3D graphics, and responsive design.
+A personal portfolio for Rafi Soemarno — full-stack developer building with agents. Built with [SvelteKit](https://kit.svelte.dev/) and styled with [Tailwind CSS](https://tailwindcss.com/), with smooth animations, 3D graphics, and responsive layouts.
 
 ## 🚀 Tech Stack
 
 - **Framework**: [SvelteKit](https://kit.svelte.dev/) - A full-stack JavaScript framework
 - **Styling**: [Tailwind CSS](https://tailwindcss.com/) - Utility-first CSS framework
 - **3D Graphics**: [Three.js](https://threejs.org/) - JavaScript 3D library for interactive visuals
-- **Database**: [Supabase](https://supabase.com/) - PostgreSQL-based backend
-- **Deployment**: [Vercel](https://vercel.com/) - Optimized for Next.js and SvelteKit
+- **Content**: Local JSON files in `src/lib/data/`
+- **Deployment**: [Cloudflare Workers](https://workers.cloudflare.com/) static assets
 - **Language**: TypeScript - For type-safe development
-- **Node Version**: >=20.0.0
+- **Node Version**: >=22.12
 
 ## 📦 Project Structure
 
 ```
 src/
-├── routes/           # Page routes and layouts
-│   ├── +layout.svelte   # Main layout component
-│   ├── +page.svelte     # Home page
-│   ├── about/           # About page
-│   └── work/            # Work/Projects showcase
-├── lib/              # Reusable components and utilities
-└── app.html          # HTML entry point
+├── routes/
+│   ├── +layout.svelte   # Shell, header, and section navigation
+│   └── +page.svelte     # Home page
+├── lib/
+│   ├── components/      # Reusable UI components
+│   ├── data/            # Local content (works, skills, achievements)
+│   └── starfield/       # Three.js background
+└── app.html             # HTML entry point
 ```
 
 ## 🛠️ Getting Started
 
 ### Prerequisites
 
-- Node.js >= 20.0.0
+- Node.js >= 22.12
 - npm or pnpm package manager
 
 ### Installation
@@ -68,34 +69,46 @@ npm run preview
 
 ## 📝 Available Scripts
 
-| Command | Description |
-|---------|-------------|
-| `npm run dev` | Start development server |
-| `npm run build` | Build for production |
-| `npm run preview` | Preview production build |
-| `npm run check` | Type-check and lint with svelte-check |
-| `npm run check:watch` | Watch mode for type-checking |
-| `npm run lint` | Run ESLint and Prettier checks |
-| `npm run format` | Format code with Prettier |
+| Command                  | Description                                        |
+| ------------------------ | -------------------------------------------------- |
+| `npm run dev`            | Start development server                           |
+| `npm run build`          | Build for production                               |
+| `npm run preview`        | Preview production build with Vite                 |
+| `npm run preview:worker` | Build and preview the Worker locally with Wrangler |
+| `npm run deploy`         | Build and deploy to Cloudflare Workers             |
+| `npm run check`          | Type-check and lint with svelte-check              |
+| `npm run check:watch`    | Watch mode for type-checking                       |
+| `npm run lint`           | Run ESLint and Prettier checks                     |
+| `npm run format`         | Format code with Prettier                          |
 
 ## 🚢 Deployment
 
-The project is configured for deployment on **Vercel** using the `@sveltejs/adapter-vercel` adapter. The configuration is in `vercel.json`.
+The site is a static SvelteKit build served by an assets-only **Cloudflare Worker**. There is no server process and no runtime database.
 
-To deploy:
+The Worker configuration lives in `wrangler.jsonc`:
 
-1. Push your code to a Git repository (GitHub, GitLab, etc.)
-2. Connect your repository to Vercel
-3. Vercel will automatically build and deploy on every push
+- `assets.directory` points at `build/`.
+- `not_found_handling` is `single-page-application`, matching the adapter's `index.html` fallback.
 
-For other deployment targets, see [SvelteKit adapters documentation](https://kit.svelte.dev/docs/adapters).
+Deploy from a machine authenticated with Wrangler:
+
+```bash
+npx wrangler login
+npm run deploy
+```
+
+`npm run deploy` always rebuilds before uploading, so a stale local `build/` cannot be published.
+
+To use a custom domain, add it under **Workers & Pages → [worker] → Settings → Domains & Routes**, or add a `routes` entry with `custom_domain: true` to `wrangler.jsonc` and redeploy.
+
+If dynamic data is needed later, use Cloudflare D1 or R2 with a Worker script rather than reintroducing a separate database provider.
 
 ## 🎨 Features
 
 - **Responsive Design**: Mobile-friendly layout using Tailwind CSS
 - **Interactive 3D Elements**: Three.js integration for immersive visuals
 - **Type Safety**: Full TypeScript support
-- **Backend Integration**: Supabase for data persistence
+- **Local Content**: Works, skills, and achievements live in versioned JSON files
 - **Modern Development**: ESLint, Prettier, and Svelte Check for code quality
 
 ## 📄 License
