@@ -1,22 +1,23 @@
-export interface AchievementIcon {
+export interface CardIcon {
 	class: string;
 	name: string;
 }
 
-export interface Achievement {
-	icon: AchievementIcon;
-	name: string;
+export interface Education {
+	icon: CardIcon;
+	institution: string;
+	degree: string;
 	date: string;
+	tags?: string[];
 }
 
 export interface Experience {
-	icon: AchievementIcon;
+	icon: CardIcon;
 	company: string;
 	role: string;
 	location?: string;
 	date: string;
-	highlights: string[];
-	stack?: string[];
+	tags?: string[];
 }
 
 export interface Publication {

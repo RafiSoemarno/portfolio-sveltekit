@@ -1,13 +1,11 @@
 <script lang="ts">
 	import Skill from '$lib/components/Skill.svelte';
-	import Achievement from '$lib/components/Achievement.svelte';
-	import ExperienceItem from '$lib/components/ExperienceItem.svelte';
-	import Publication from '$lib/components/Publication.svelte';
+	import TimelineCard from '$lib/components/TimelineCard.svelte';
 	import WorkCarousel from '$lib/components/WorkCarousel.svelte';
 	import ContactSection from '$lib/components/ContactSection.svelte';
 	import GlassButton from '$lib/components/GlassButton.svelte';
 	import { triggerWarp } from '$lib/starfieldStore';
-	import { achievements, experiences, publications, skills, works } from '$lib/data';
+	import { education, experiences, publications, skills, works } from '$lib/data';
 	import type { Skill as SkillData } from '$lib/data/types';
 	import { spring } from 'svelte/motion';
 	import { browser } from '$app/environment';
@@ -53,10 +51,10 @@
 	}
 
 	const status = [
-		{ icon: 'school', text: 'Bina Nusantara University' },
-		{ icon: 'biotech', text: 'Business Information Systems' },
-		{ icon: 'location_on', text: 'Bogor, Indonesia' },
-		{ icon: 'language', text: 'English & Bahasa Indonesia' }
+		{ icon: 'school', text: 'Graduated from Bina Nusantara University' },
+		{ icon: 'biotech', text: 'Studied Business Information Systems' },
+		{ icon: 'location_on', text: 'Located in Bogor, Indonesia' },
+		{ icon: 'language', text: 'Fluent in English & Bahasa Indonesia' }
 	];
 
 	function scrollTo(id: string) {
@@ -125,7 +123,7 @@
 			<p class="tagline">
 				I'm a Business Information Systems graduate from Bina Nusantara University, based in Bogor,
 				Indonesia. I enjoy building clean, functional web experiences — from thoughtful UI to solid
-				backends.
+				backends. I enjoy thinking deeply about systems and trying new AI-driven workflows.
 			</p>
 			<ul class="status-list">
 				{#each status as item}
@@ -143,7 +141,15 @@
 			<h2 class="section-heading">Experience</h2>
 			<ul class="timeline">
 				{#each experiences as experience}
-					<ExperienceItem {experience} />
+					<TimelineCard
+						icon={experience.icon}
+						title={experience.role}
+						date={experience.date}
+						subtitle={experience.location
+							? `${experience.company} · ${experience.location}`
+							: experience.company}
+						tags={experience.tags}
+					/>
 				{/each}
 			</ul>
 		</section>
@@ -151,8 +157,14 @@
 		<section class="sub-section">
 			<h2 class="section-heading">Education</h2>
 			<ul class="timeline">
-				{#each achievements as achievement}
-					<Achievement icon={achievement.icon} name={achievement.name} date={achievement.date} />
+				{#each education as entry}
+					<TimelineCard
+						icon={entry.icon}
+						title={entry.degree}
+						date={entry.date}
+						subtitle={entry.institution}
+						tags={entry.tags}
+					/>
 				{/each}
 			</ul>
 		</section>
@@ -161,7 +173,20 @@
 			<h2 class="section-heading">Research &amp; Publications</h2>
 			<ul class="timeline">
 				{#each publications as publication}
-					<Publication {publication} />
+					<TimelineCard
+						icon={{
+							class: 'material-icons-round',
+							name: publication.type === 'Thesis' ? 'school' : 'article'
+						}}
+						title={publication.title}
+						date={publication.year}
+						subtitle={publication.venue
+							? `${publication.type} · ${publication.venue}`
+							: publication.type}
+						description={publication.description}
+						link={publication.link}
+						linkLabel="Read paper"
+					/>
 				{/each}
 			</ul>
 		</section>

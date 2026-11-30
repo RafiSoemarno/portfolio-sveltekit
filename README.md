@@ -21,7 +21,7 @@ src/
 │   └── +page.svelte     # Home page
 ├── lib/
 │   ├── components/      # Reusable UI components
-│   ├── data/            # Local content (works, skills, experience, achievements, publications)
+│   ├── data/            # Local content (works, skills, experience, education, publications)
 │   └── starfield/       # Three.js background
 └── app.html             # HTML entry point
 ```
@@ -108,7 +108,7 @@ If dynamic data is needed later, use Cloudflare D1 or R2 with a Worker script ra
 - **Responsive Design**: Mobile-friendly layout using Tailwind CSS
 - **Interactive 3D Elements**: Three.js integration for immersive visuals
 - **Type Safety**: Full TypeScript support
-- **Local Content**: Works, skills, experience, achievements, and publications live in versioned JSON files
+- **Local Content**: Works, skills, experience, education, and publications live in versioned JSON files
 - **Modern Development**: ESLint, Prettier, and Svelte Check for code quality
 
 ## 📄 License

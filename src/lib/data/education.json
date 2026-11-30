@@ -1,0 +1,9 @@
+[
+	{
+		"icon": { "class": "material-icons-round", "name": "school" },
+		"institution": "Bina Nusantara University",
+		"degree": "Bachelor's degree in Business Information Systems",
+		"date": "Sep 2019 – Feb 2025",
+		"tags": ["GPA 3.74"]
+	}
+]
