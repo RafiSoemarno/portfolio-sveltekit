@@ -49,9 +49,9 @@
 		<div class="body">
 			<h3>{work.title}</h3>
 			<p>{work.description}</p>
-			{#if work.tech && work.tech.length > 0}
-				<ul class="tech-list" aria-label="Technologies used">
-					{#each work.tech as tag}
+			{#if work.skills && work.skills.length > 0}
+				<ul class="skill-list" aria-label="Skills demonstrated">
+					{#each work.skills as tag}
 						<li>{tag}</li>
 					{/each}
 				</ul>
@@ -198,16 +198,16 @@
 		}
 	}
 
-	.tech-list {
+	.skill-list {
 		@apply flex flex-wrap gap-2 list-none p-0 m-0;
 	}
 
-	.tech-list li {
+	.skill-list li {
 		@apply text-xs text-zinc-300 bg-white bg-opacity-10 rounded-full px-2.5 py-1;
 	}
 
 	@screen md {
-		.tech-list li {
+		.skill-list li {
 			@apply text-sm px-3;
 		}
 	}

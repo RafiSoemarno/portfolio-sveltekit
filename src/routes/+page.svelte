@@ -11,6 +11,48 @@
 
 	export let data: PageData;
 
+	// Skills filter Work: multi-select, OR semantics — a work shows when it
+	// demonstrates any selected skill. The Set is replaced on every change, never
+	// mutated in place, so Svelte sees each toggle.
+	let selected = new Set<string>();
+
+	function toggleSkill(name: string) {
+		const next = new Set(selected);
+		if (next.has(name)) next.delete(name);
+		else next.add(name);
+		selected = next;
+	}
+
+	function clearSkills() {
+		selected = new Set();
+	}
+
+	$: filteredWorks =
+		selected.size === 0
+			? data.works
+			: data.works.filter((work) => work.skills?.some((skill) => selected.has(skill)));
+
+	// The carousel owns its index and pan, so a changed result set gets a fresh
+	// deck instead of clamping a stale one: remount whenever the selection moves.
+	$: filterKey = [...selected].sort().join('|');
+
+	type Chip = { icon: string; glyph?: string; name: string; category?: string };
+
+	// Categories in the order the data lists them, so skills.json owns the order and
+	// there is no second list to keep in sync.
+	function groupSkills(list: Chip[]) {
+		const groups: { category: string; skills: Chip[] }[] = [];
+		for (const skill of list) {
+			// An uncategorised skill (older Supabase data) joins one unlabelled group
+			// rather than inventing an "Other" heading.
+			const category = skill.category ?? '';
+			const group = groups.find((entry) => entry.category === category);
+			if (group) group.skills.push(skill);
+			else groups.push({ category, skills: [skill] });
+		}
+		return groups;
+	}
+
 	const status = [
 		{ icon: 'school', text: 'Binus International' },
 		{ icon: 'biotech', text: 'Business Information Systems' },
@@ -121,17 +163,53 @@
 
 		<section class="sub-section">
 			<h2 class="section-heading">Skills</h2>
-			<ul class="skill-grid">
+			<div class="skill-panel glass" role="group" aria-label="Skills">
 				{#await data.streamed.skills}
-					<li class="loading">Loading…</li>
+					<p class="loading">Loading…</p>
 				{:then skills}
-					{#each skills as skill}
-						<Skill icon={skill.icon} name={skill.name} />
+					{#each groupSkills(skills) as group}
+						<div class="skill-row">
+							{#if group.category}
+								<span class="skill-group-label">{group.category}</span>
+							{/if}
+							<ul class="skill-grid" aria-label={group.category}>
+								{#each group.skills as skill}
+									<Skill
+										icon={skill.icon}
+										glyph={skill.glyph}
+										name={skill.name}
+										active={selected.has(skill.name)}
+										on:click={() => toggleSkill(skill.name)}
+									/>
+								{/each}
+							</ul>
+						</div>
 					{/each}
 				{:catch}
-					<li class="error">Could not load skills data.</li>
+					<p class="error">Could not load skills data.</p>
 				{/await}
-			</ul>
+				<div class="skill-status" aria-live="polite">
+					<span class="skill-status-text">
+						{#if selected.size > 0}
+							Showing {filteredWorks.length} of {data.works.length}
+						{:else}
+							Select skills to filter work
+						{/if}
+					</span>
+					<!-- In flow in both states: a Clear button that only existed while
+					     filtering would grow this row and move everything below it. -->
+					<span class="clear-slot" class:idle={selected.size === 0}>
+						<GlassButton
+							size="sm"
+							tone="neutral"
+							disabled={selected.size === 0}
+							on:click={clearSkills}
+						>
+							Clear
+						</GlassButton>
+					</span>
+				</div>
+			</div>
 		</section>
 	</div>
 </section>
@@ -143,7 +221,13 @@
 	<div class="section-content">
 		<section class="sub-section">
 			<h2 class="section-heading">Work</h2>
-			<WorkCarousel works={data.works} />
+			{#if filteredWorks.length === 0}
+				<p class="filter-empty">No projects demonstrate those skills yet.</p>
+			{:else}
+				{#key filterKey}
+					<WorkCarousel works={filteredWorks} />
+				{/key}
+			{/if}
 		</section>
 	</div>
 </section>
@@ -255,14 +339,77 @@
 		@apply text-xs font-semibold tracking-widest uppercase text-zinc-500 mb-5;
 	}
 
+	/* Skills live in one glass block: the pane states "these chips filter this list"
+	   by containment. Every child carries the same padding-block, so a divider has
+	   equal space above and below it, and the top and bottom edges breathe by the
+	   same amount as the dividers do. */
+	.skill-panel {
+		--row-y: 0.95rem;
+		padding-inline: 1.25rem;
+		border-radius: 1.25rem;
+	}
+
+	.skill-panel > * {
+		padding-block: var(--row-y);
+	}
+
+	.skill-panel > * + * {
+		border-top: 1px solid rgba(255, 255, 255, 0.08);
+	}
+
+	.skill-row {
+		@apply flex flex-wrap items-baseline gap-x-4 gap-y-2;
+	}
+
+	.skill-group-label {
+		flex: 0 0 11.5rem;
+		font-size: 0.65rem;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: #71717a;
+	}
+
+	/* Below this width the label owns its own line, so the chips get the full row. */
+	@media (max-width: 40rem) {
+		.skill-group-label {
+			flex: 1 1 100%;
+		}
+	}
+
+	/* Status row: the instruction it carries becomes the result count, and the
+	   Clear slot never leaves the flow, so toggling a chip moves nothing. */
+	.skill-status {
+		@apply flex items-center gap-3;
+	}
+
+	.skill-status-text {
+		@apply text-xs tracking-wide uppercase text-zinc-400 whitespace-nowrap;
+	}
+
+	.clear-slot {
+		@apply inline-flex;
+	}
+
+	/* Hidden, not removed: the button keeps its box, so the row keeps its height
+	   and the section below never moves when a filter starts or stops. */
+	.clear-slot.idle {
+		visibility: hidden;
+	}
+
+	.filter-empty {
+		@apply text-sm text-zinc-500;
+	}
+
 	.timeline {
 		@apply flex flex-col gap-5 p-0 m-0;
 	}
 
-	/* Pills, not a fixed grid: with no level pips there is nothing to align, so
-	   each skill sizes to its own name and the row packs tight. */
+	/* The label is a column, so the chip list takes the rest of the row. */
 	.skill-grid {
 		@apply flex flex-wrap gap-3 p-0 m-0;
+		flex: 1 1 auto;
+		min-width: 0;
 	}
 
 	.loading {
