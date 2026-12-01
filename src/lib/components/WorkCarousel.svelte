@@ -1,19 +1,61 @@
 <script lang="ts">
 	import { tweened } from 'svelte/motion';
 	import { cubicOut } from 'svelte/easing';
-	import { onMount } from 'svelte';
+	import { onMount, onDestroy } from 'svelte';
 	import { browser } from '$app/environment';
 	import type { Work } from '$lib/data/types';
 	import CarouselWorkCard from './CarouselWorkCard.svelte';
 	import GlassButton from './GlassButton.svelte';
+	import { signalPan, PAN_SETTLE_MS } from '$lib/starfieldStore';
+	import { perfFlagEnabled } from '$lib/perfFlags';
 
 	export let works: Work[];
 
 	const reducedMotion = browser ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 
+	// lean: A/B scaffolding — ceiling: owner concludes the A/B. upgrade: remove the flag plumbing and hard-code the winning config
+	// restblur arm: the look-preserving replacement for nofocusblur. The focused
+	// card keeps its frost at rest and loses it only while the 420ms pan is in
+	// motion, where the movement hides the difference; at rest it is
+	// pixel-identical to today. One class on <html> drives the CSS gate in
+	// CarouselWorkCard.svelte, so no per-card state is involved.
+	const RESTBLUR = perfFlagEnabled('restblur');
+	let panTimer: ReturnType<typeof setTimeout> | null = null;
+
+	function markPanning() {
+		if (!RESTBLUR) return;
+		const root = document.documentElement;
+		root.classList.add('is-panning');
+		// Re-armed on every tap, so a fast double tap keeps the flat glass
+		// through both tweens and only settles once the last one ends.
+		if (panTimer) clearTimeout(panTimer);
+		panTimer = setTimeout(() => {
+			root.classList.remove('is-panning');
+			panTimer = null;
+		}, PAN_SETTLE_MS);
+	}
+
+	onDestroy(() => {
+		if (panTimer) clearTimeout(panTimer);
+		// Teardown must not leave the page stuck in the flat state. Guarded by
+		// the flag (always false during SSR) because onDestroy also runs at the
+		// end of the server render, where document does not exist.
+		if (RESTBLUR) document.documentElement.classList.remove('is-panning');
+	});
+
 	// Snappy ease-out: leaves immediately and settles without overshoot, close
 	// to the browser's native scroll-into-view feel.
 	const pan = tweened(0, { duration: 420, easing: cubicOut });
+
+	// lean: A/B scaffolding — ceiling: owner concludes the A/B. upgrade: remove the flag plumbing and hard-code the winning config
+	// a2 arm: skip the JS tween entirely and write the final pan value once.
+	// The planes carry the motion instead, as a CSS transition on transform
+	// (see CarouselWorkCard.svelte), so the whole switch animates on the
+	// compositor with no per-frame style writes from Svelte. The easing in the
+	// CSS transition matches cubicOut closely enough to read the same.
+	// perfFlagEnabled returns false during SSR (the helper guards on `browser`),
+	// so the server render is identical either way.
+	const A2 = perfFlagEnabled('a2');
 
 	let index = 0;
 	let dragging = false;
@@ -37,8 +79,28 @@
 	$: last = Math.max(works.length - 1, 0);
 
 	function go(next: number) {
-		index = Math.min(Math.max(next, 0), last);
-		if (reducedMotion?.matches) pan.set(index, { duration: 0 });
+		const clamped = Math.min(Math.max(next, 0), last);
+		// No-op move (a clamped edge or the already-active dot): do nothing at
+		// all. Under restblur the old code still stripped the focused card's
+		// frost for 480ms, i.e. a visible flicker for a pan that never happens.
+		if (clamped === index) return;
+		index = clamped;
+		// lean: A/B scaffolding — ceiling: owner concludes the A/B. upgrade: remove the flag plumbing and hard-code the winning config
+		// Tells Starfield a pan just started, so the panpause arm can idle the
+		// canvas for the tween. Harmless when the arm is off. Under reduced
+		// motion the pan lands in one frame, so there is no motion to hide the
+		// frost drop or the starfield pause behind; skip both instead of
+		// flickering.
+		if (!reducedMotion?.matches) {
+			signalPan();
+			markPanning();
+		}
+		// a2 short-circuits the tween: the final offsets are written immediately
+		// and the CSS transition on each plane (and veil) carries the 420ms
+		// motion. Rapid taps retarget from the current computed transform for
+		// free, because the browser interpolates from where the element
+		// actually is. Reduced motion stays instant on both paths.
+		if (A2 || reducedMotion?.matches) pan.set(index, { duration: 0 });
 		else pan.set(index);
 	}
 

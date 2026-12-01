@@ -4,6 +4,186 @@
 		<meta charset="utf-8" />
 		<link rel="icon" href="%sveltekit.assets%/favicon.png" />
 		<meta name="viewport" content="width=device-width" />
+		<script>
+			// lean: A/B scaffolding — ceiling: owner concludes the A/B. upgrade: remove the flag plumbing and hard-code the winning config
+			// Runs before hydration and before the first paint. Only touches
+			// <html>, so Svelte's hydration is unaffected. Unknown tokens are
+			// ignored.
+			//
+			// Phase 3 semantics: no ?perf= means the shipping candidate
+			// (tier1 + a2). Any explicit ?perf= is a manual override — exactly
+			// the tokens given, never the default and never auto-demoted —
+			// and an explicit param with no matching arm is the empty control.
+			(() => {
+				const ARMS = [
+					'30fps',
+					'focusedblur',
+					'smallimg',
+					'nocover',
+					'nobtnblur',
+					'nofocusblur',
+					'staticgrad',
+					'snapring',
+					'tightpark',
+					'panpause',
+					'softstars',
+					'gentlebtn',
+					'restblur',
+					'rotgrad',
+					'fadering',
+					'a2'
+				];
+				// tier1 is a macro, not an arm: the candidate stack. Every cheap
+				// (invisible) arm plus all five look-preserving middle grounds; the
+				// four heavy arms stay out so they remain usable as fallback and
+				// reference. `all` still expands to the whole whitelist.
+				const TIER1 = [
+					'30fps',
+					'focusedblur',
+					'smallimg',
+					'tightpark',
+					'panpause',
+					'softstars',
+					'gentlebtn',
+					'restblur',
+					'rotgrad',
+					'fadering'
+				];
+				const params = new URLSearchParams(location.search);
+				const explicit = params.has('perf');
+				const tokens = new Set((params.get('perf') || '').split(','));
+				// No param: the candidate stack. Explicit: only the tokens given
+				// (unknown tokens fall out through the ARMS filter) and be the empty
+				// control when none match. tier1 expands in place, so the badge
+				// lists the ten real arms, not the macro name.
+				const selected = (flag) =>
+					tokens.has(flag) || tokens.has('all') || (tokens.has('tier1') && TIER1.includes(flag));
+				const active = explicit ? ARMS.filter(selected) : TIER1.concat('a2');
+
+				// `reset` is a maintenance token, not an arm: it clears the
+				// persisted tier so the next default load starts at full quality.
+				// It selects no arms (like any other unknown token), so it doubles
+				// as a control URL.
+				if (tokens.has('reset')) {
+					try {
+						localStorage.removeItem('perfTier');
+					} catch {
+						// no storage: nothing to clear
+					}
+				}
+
+				// Adaptive tier (Phase 3): a device that measured badly on two
+				// consecutive switches is persisted here and re-applied before the
+				// first paint, so a demoted phone never flashes the full stack.
+				// Read inline, not in a module, because this has to beat the first
+				// paint. Storage can throw in private modes; a failure just means
+				// full quality.
+				let tier = 0;
+				if (!explicit) {
+					try {
+						const stored = localStorage.getItem('perfTier');
+						if (stored === '2' || stored === '3') tier = +stored;
+					} catch {
+						// no storage: stay on the full stack
+					}
+				}
+				if (tier) {
+					// The heavy fallback must REPLACE the middle grounds it
+					// supersedes, not stack with them: gentlebtn is declared after
+					// nobtnblur and rotgrad after staticgrad, so leaving those on
+					// would let the expensive rule keep winning.
+					for (const flag of ['rotgrad', 'gentlebtn']) {
+						const i = active.indexOf(flag);
+						if (i >= 0) active.splice(i, 1);
+					}
+					active.push('staticgrad', 'nobtnblur');
+					if (tier >= 3) active.push('nofocusblur');
+				}
+				for (const flag of active) document.documentElement.setAttribute('data-perf-' + flag, '');
+				if (tier) document.documentElement.setAttribute('data-perf-tier', String(tier));
+
+				// badge: instrumentation, not an arm — shows the live arms, a
+				// rolling fps and a summary of the last switch. The last-switch
+				// line opens a 700ms window on a Next/Previous tap and counts the
+				// rAF deltas whose preceding frame falls inside it, mirroring the
+				// harness buckets so on-device numbers are comparable. It rides
+				// the fps loop that already runs, so it costs no extra rAF.
+				// Opt-in only (`?perf=…,badge`): debug UI must never ship to a
+				// visitor. The adaptive monitor is separate and runs silently.
+				if (tokens.has('badge')) {
+					document.addEventListener('DOMContentLoaded', () => {
+						const el = document.createElement('div');
+						el.setAttribute('aria-hidden', 'true');
+						el.style.cssText =
+							'position:fixed;bottom:8px;left:8px;z-index:100;background:rgba(0,0,0,.75);color:#7cfc00;font:11px/1.5 monospace;padding:4px 8px;border-radius:6px;pointer-events:none;white-space:pre;';
+						// An explicit param lists its real arms; an explicit param
+						// with no matching arm is the empty control.
+						const label = () => 'perf ' + (active.join(' ') || '(control)') + ' · ';
+						// Read at refresh time so a live demotion shows up without
+						// recreating the overlay.
+						const tierSuffix = () => {
+							const t = document.documentElement.getAttribute('data-perf-tier');
+							return t ? ' · tier ' + t + ' (auto)' : '';
+						};
+						el.textContent = label() + '…fps' + tierSuffix();
+						document.body.appendChild(el);
+
+						// Switch window [click, click + 700ms]. `last` keeps the most
+						// recent completed window so the overlay keeps reporting it.
+						const WINDOW_MS = 700;
+						let win = null;
+						let last = null;
+						document.addEventListener(
+							'click',
+							(event) => {
+								const button =
+									event.target instanceof Element ? event.target.closest('button') : null;
+								const name = button && button.getAttribute('aria-label');
+								if (name !== 'Next project' && name !== 'Previous project') return;
+								const now = performance.now();
+								win = { start: now, end: now + WINDOW_MS, over: 0, worst: 0 };
+							},
+							true
+						);
+						const summary = () =>
+							last
+								? 'last switch ' + last.over + '×>20ms, worst ' + Math.round(last.worst) + 'ms'
+								: 'last switch —';
+
+						let n = 0;
+						let t = performance.now();
+						let prev = 0;
+						requestAnimationFrame(function loop(now) {
+							n += 1;
+							// Attribute each delta to the frame it started on, the way
+							// the harness buckets: the frame straddling the tap is
+							// excluded, so badge and harness counts line up.
+							if (prev && win && prev >= win.start && prev < win.end) {
+								const dt = now - prev;
+								if (dt > 20) win.over += 1;
+								if (dt > win.worst) win.worst = dt;
+							}
+							if (win && now >= win.end) {
+								last = win;
+								win = null;
+							}
+							prev = now;
+							if (now - t >= 500) {
+								el.textContent =
+									label() +
+									Math.round((n * 1000) / (now - t)) +
+									'fps · ' +
+									summary() +
+									tierSuffix();
+								n = 0;
+								t = now;
+							}
+							requestAnimationFrame(loop);
+						});
+					});
+				}
+			})();
+		</script>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">

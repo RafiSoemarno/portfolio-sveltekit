@@ -1,8 +1,15 @@
 <script>
 	import '../app.css';
+	import { onMount } from 'svelte';
 	import Starfield from '$lib/Starfield.svelte';
+	import { startTierMonitor } from '$lib/perfTier';
 
 	let mobileMenuOpen = false;
+
+	// lean: A/B scaffolding — ceiling: owner concludes the A/B. upgrade: remove the tier plumbing and hard-code the winning look
+	// Adaptive demotion for the default stack only; the module is a no-op when
+	// an explicit ?perf= is present, so a manual selection always wins.
+	onMount(() => startTierMonitor());
 </script>
 
 <svelte:head>
@@ -250,6 +257,66 @@
 		z-index: 2;
 	}
 
+	/* lean: A/B scaffolding — ceiling: owner concludes the A/B. upgrade: remove the flag plumbing and hard-code the winning config */
+	/* Drop the full-viewport blur pass; the radial-gradient vignette stays. */
+	:global(html[data-perf-nocover]) #cover {
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+
+	/* lean: A/B scaffolding — ceiling: owner concludes the A/B. upgrade: remove the flag plumbing and hard-code the winning config */
+	/* softstars arm: the look-preserving replacement for nocover. The blur is
+	   gone, but the star canvas is rendered at reduced backing resolution
+	   (see Starfield.svelte), so the stars themselves stay soft. The vignette
+	   gradient is untouched, same as nocover. */
+	:global(html[data-perf-softstars]) #cover {
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+
+	/* lean: A/B scaffolding — ceiling: owner concludes the A/B. upgrade: remove the flag plumbing and hard-code the winning config */
+	/* staticgrad arm: the animated --deg gradient repaints the full viewport on
+	   the main thread every frame, forever. With the animation off the angle
+	   falls back to the @property initial value (120deg), which is the keyframes'
+	   own 0% frame, so the still image matches the animation's start. */
+	:global(html[data-perf-staticgrad]) .gradient-background {
+		animation: none;
+	}
+
+	/* lean: A/B scaffolding — ceiling: owner concludes the A/B. upgrade: remove the flag plumbing and hard-code the winning config */
+	/* rotgrad arm: the look-preserving replacement for staticgrad. A gradient
+	   angle cannot be animated on the compositor (it is a paint property), so a
+	   transform-driven rotation of an oversized layer approximates the same
+	   slow drift: the angle visibly moves, but every frame is a composited
+	   layer transform at zero paint cost. Static angle 170deg sits in the middle
+	   of the original 120-220deg sweep; ±5deg is the drift a 9s pass used to
+	   produce. The layer is 150% of the viewport, centred, which still covers
+	   the viewport at both rotation extremes (check the corners), and
+	   background-size 120% puts the gradient image back at the original's 180%
+	   of the viewport, so the still frame matches the old gradient geometry.
+	   Oversizing further only costs compositor memory. */
+	:global(html[data-perf-rotgrad]) .gradient-background {
+		top: 50%;
+		left: 50%;
+		right: auto;
+		width: 150%;
+		height: 150%;
+		background: linear-gradient(170deg, #18181b 50%, #8ec5ff, #a3b3ff);
+		background-size: 120% 120%;
+		background-position: 50% 50%;
+		transform: translate(-50%, -50%) rotate(-5deg);
+		animation: gradient-rotate 9s linear 0s infinite alternate;
+	}
+
+	@keyframes gradient-rotate {
+		0% {
+			transform: translate(-50%, -50%) rotate(-5deg);
+		}
+		100% {
+			transform: translate(-50%, -50%) rotate(5deg);
+		}
+	}
+
 	@property --deg {
 		syntax: '<angle>';
 		inherits: false;
@@ -276,6 +343,19 @@
 		}
 		100% {
 			--deg: 220deg;
+		}
+	}
+
+	/* Reduced motion: the drift is decorative and both gradient variants run a
+	   perpetual animation. Stillness means the base variant holds its 120deg
+	   start (the @property initial value) and rotgrad holds its transform's
+	   0% frame (-5deg, still inside the old sweep). The rotgrad selector is
+	   listed explicitly because its arm rule is more specific than .gradient-
+	   background alone. */
+	@media (prefers-reduced-motion: reduce) {
+		.gradient-background,
+		:global(html[data-perf-rotgrad]) .gradient-background {
+			animation: none;
 		}
 	}
 </style>

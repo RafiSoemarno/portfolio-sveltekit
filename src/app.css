@@ -11,79 +11,103 @@
    desktop sizes, so wide screens look exactly as they did before.
    ════════════════════════════════════════════════════════════════════════ */
 :root {
-    /* vh first, svh second: browsers without svh (Safari < 15.4, Firefox < 101)
+	/* vh first, svh second: browsers without svh (Safari < 15.4, Firefox < 101)
        drop the second line and keep a usable value via the fallback. */
-    --page-x: clamp(1rem, min(2.5vw, 3vh), 2rem);
-    --page-x: clamp(1rem, min(2.5vw, 3svh), 2rem);
-    --header-x: clamp(1.5rem, min(2.5vw, 4.4vh), 3rem);
-    --header-x: clamp(1.5rem, min(2.5vw, 4.4svh), 3rem);
-    --header-r: clamp(1rem, min(2.5vw, 3vh), 2rem);
-    --header-r: clamp(1rem, min(2.5vw, 3svh), 2rem);
-    --header-y: clamp(0.75rem, min(1.7vw, 3vh), 2rem);
-    --header-y: clamp(0.75rem, min(1.7vw, 3svh), 2rem);
-    --section-y: clamp(2.5rem, min(7vw, 9vh), 6rem);
-    --section-y: clamp(2.5rem, min(7vw, 9svh), 6rem);
-    --stack: clamp(1rem, min(2.5vw, 3vh), 2rem);
-    --stack: clamp(1rem, min(2.5vw, 3svh), 2rem);
-    /* Rhythm between blocks inside a section; also the gap that follows a
+	--page-x: clamp(1rem, min(2.5vw, 3vh), 2rem);
+	--page-x: clamp(1rem, min(2.5vw, 3svh), 2rem);
+	--header-x: clamp(1.5rem, min(2.5vw, 4.4vh), 3rem);
+	--header-x: clamp(1.5rem, min(2.5vw, 4.4svh), 3rem);
+	--header-r: clamp(1rem, min(2.5vw, 3vh), 2rem);
+	--header-r: clamp(1rem, min(2.5vw, 3svh), 2rem);
+	--header-y: clamp(0.75rem, min(1.7vw, 3vh), 2rem);
+	--header-y: clamp(0.75rem, min(1.7vw, 3svh), 2rem);
+	--section-y: clamp(2.5rem, min(7vw, 9vh), 6rem);
+	--section-y: clamp(2.5rem, min(7vw, 9svh), 6rem);
+	--stack: clamp(1rem, min(2.5vw, 3vh), 2rem);
+	--stack: clamp(1rem, min(2.5vw, 3svh), 2rem);
+	/* Rhythm between blocks inside a section; also the gap that follows a
        section, so the two always match. */
-    --gap-items: clamp(1.25rem, min(3vw, 4vh), 2rem);
-    --gap-items: clamp(1.25rem, min(3vw, 4svh), 2rem);
+	--gap-items: clamp(1.25rem, min(3vw, 4vh), 2rem);
+	--gap-items: clamp(1.25rem, min(3vw, 4svh), 2rem);
 
-    --text-hero: clamp(2rem, min(7.4vw, 9.6vh), 3.75rem);
-    --text-hero: clamp(2rem, min(7.4vw, 9.6svh), 3.75rem);
-    --text-cta: clamp(1.375rem, min(4.6vw, 6.4vh), 2.25rem);
-    --text-cta: clamp(1.375rem, min(4.6vw, 6.4svh), 2.25rem);
-    --text-title: clamp(1.75rem, min(5.2vw, 6.4vh), 3rem);
-    --text-title: clamp(1.75rem, min(5.2vw, 6.4svh), 3rem);
+	--text-hero: clamp(2rem, min(7.4vw, 9.6vh), 3.75rem);
+	--text-hero: clamp(2rem, min(7.4vw, 9.6svh), 3.75rem);
+	--text-cta: clamp(1.375rem, min(4.6vw, 6.4vh), 2.25rem);
+	--text-cta: clamp(1.375rem, min(4.6vw, 6.4svh), 2.25rem);
+	--text-title: clamp(1.75rem, min(5.2vw, 6.4vh), 3rem);
+	--text-title: clamp(1.75rem, min(5.2vw, 6.4svh), 3rem);
 
-    --content-w: min(56rem, 100%);
+	--content-w: min(56rem, 100%);
 }
 
 html {
-    height: 100%;
-    scroll-behavior: smooth;
-    /* Backstop colour behind the fixed backdrop layers, so no white strip can
+	height: 100%;
+	scroll-behavior: smooth;
+	/* Backstop colour behind the fixed backdrop layers, so no white strip can
        flash through during a mobile toolbar animation or overscroll. */
-    background-color: #18181b;
-    /* clip, not hidden: `clip` on the root propagates to the viewport and leaves
+	background-color: #18181b;
+	/* clip, not hidden: `clip` on the root propagates to the viewport and leaves
        no scrollable overflow area at all, so a wide element (the work deck) can
        never widen the page or be panned sideways on touch browsers. */
-    overflow-x: clip;
+	overflow-x: clip;
 }
 
 body {
-    min-height: 100%;
-    overflow-x: hidden;
-    font-family: 'Quicksand', sans-serif;
+	min-height: 100%;
+	overflow-x: hidden;
+	font-family: 'Quicksand', sans-serif;
 }
 
 @layer components {
-    .glass {
-        background: rgba(255, 255, 255, 0.07);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        border-radius: 1.25rem;
-        -webkit-backdrop-filter: blur(6px);
-        backdrop-filter: blur(6px);
-    }
+	.glass {
+		background: rgba(255, 255, 255, 0.07);
+		border: 1px solid rgba(255, 255, 255, 0.08);
+		border-radius: 1.25rem;
+		-webkit-backdrop-filter: blur(6px);
+		backdrop-filter: blur(6px);
+	}
 
-    /* The interactive panel: glass with light caught on both rims. Shared by
+	/* The interactive panel: glass with light caught on both rims. Shared by
        GlassButton and the carousel controls so both read as one material.
        --tint sets the cast; the default is the site accent. */
-    .glass-face {
-        --tint: 147 197 253; /* blue-300 */
-        border: 1px solid rgba(255, 255, 255, 0.16);
-        background: linear-gradient(
-            165deg,
-            rgba(255, 255, 255, 0.14) 0%,
-            rgba(255, 255, 255, 0.05) 48%,
-            rgb(var(--tint) / 0.09) 100%
-        );
-        -webkit-backdrop-filter: blur(18px) saturate(1.4);
-        backdrop-filter: blur(18px) saturate(1.4);
-        box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.34),
-            inset 0 -1px 0 rgb(var(--tint) / 0.28),
-            0 8px 26px -16px rgba(0, 0, 0, 0.6);
-    }
+	.glass-face {
+		--tint: 147 197 253; /* blue-300 */
+		border: 1px solid rgba(255, 255, 255, 0.16);
+		background: linear-gradient(
+			165deg,
+			rgba(255, 255, 255, 0.14) 0%,
+			rgba(255, 255, 255, 0.05) 48%,
+			rgb(var(--tint) / 0.09) 100%
+		);
+		-webkit-backdrop-filter: blur(18px) saturate(1.4);
+		backdrop-filter: blur(18px) saturate(1.4);
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 -1px 0 rgb(var(--tint) / 0.28),
+			0 8px 26px -16px rgba(0, 0, 0, 0.6);
+	}
+
+	/* lean: A/B scaffolding — ceiling: owner concludes the A/B. upgrade: remove the flag plumbing and hard-code the winning config */
+	/* nobtnblur arm: the interactive panels drop their 18px blur (measured
+       26%→15% switch frames dropped when stacked on the other arms). */
+	html[data-perf-nobtnblur] .glass-face {
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+
+	/* lean: A/B scaffolding — ceiling: owner concludes the A/B. upgrade: remove the flag plumbing and hard-code the winning config */
+	/* gentlebtn arm: the look-preserving replacement for nobtnblur. 6px of blur
+       plus a slightly stronger tint reads as the same frost at a glance while
+       the backdrop sample costs a third of the 18px pass. Declared after
+       nobtnblur so it wins when both flags are set. Tint alphas are ~20% up
+       (0.14→0.17, 0.05→0.06, 0.09→0.11): the blur contributes less frost, so
+       the wash carries a little more. */
+	html[data-perf-gentlebtn] .glass-face {
+		-webkit-backdrop-filter: blur(6px) saturate(1.25);
+		backdrop-filter: blur(6px) saturate(1.25);
+		background: linear-gradient(
+			165deg,
+			rgba(255, 255, 255, 0.17) 0%,
+			rgba(255, 255, 255, 0.06) 48%,
+			rgb(var(--tint) / 0.11) 100%
+		);
+	}
 }

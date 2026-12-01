@@ -68,7 +68,11 @@
 
 	const reducedMotion = browser ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 
-	function tiltToPointer(event: MouseEvent) {
+	// pointermove + a pointerType gate, not mousemove: touch taps fire a
+	// synthetic mousemove, so on phones every tap would kick both springs for
+	// seconds. Parallax is a mouse flourish; ignore non-mouse pointers.
+	function tiltToPointer(event: PointerEvent) {
+		if (event.pointerType !== 'mouse') return;
 		if (reducedMotion?.matches) return;
 		const nx = event.clientX / window.innerWidth - 0.5;
 		const ny = event.clientY / window.innerHeight - 0.5;
@@ -77,7 +81,7 @@
 	}
 </script>
 
-<svelte:window on:mousemove={tiltToPointer} />
+<svelte:window on:pointermove={tiltToPointer} />
 
 <svelte:head>
 	<title>Bismani Rafi Lusadi Soemarno</title>

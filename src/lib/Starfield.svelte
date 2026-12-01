@@ -3,15 +3,56 @@
 	import { browser } from '$app/environment';
 	import * as THREE from 'three';
 	import { spring } from 'svelte/motion';
-	import { warpTick } from '$lib/starfieldStore';
+	import { warpTick, panPulse, PAN_SETTLE_MS } from '$lib/starfieldStore';
 	import { createStarMaterial } from '$lib/starfield/starMaterial';
 	import { BASE_FOV, createWarp } from '$lib/starfield/warp';
+	import { perfFlagEnabled } from '$lib/perfFlags';
+
+	// lean: A/B scaffolding — ceiling: owner concludes the A/B. upgrade: remove the flag plumbing and hard-code the winning config
+	// Keep rAF ticking at display rate, but only advance and draw the scene
+	// every ~30fps. The 1ms slack makes a 60Hz display land on every second
+	// frame (16.7 * 2 = 33.3ms, which would otherwise miss a 33.33ms gate and
+	// stretch to 50ms). Skipping means clock.getDelta() covers the skipped
+	// time, so motion speed is unchanged; the 0.05 clamp still holds.
+	const FPS_30 = perfFlagEnabled('30fps');
+	const FRAME_MS = 1000 / 30 - 1;
+	let lastRender = 0;
+
+	// lean: A/B scaffolding — ceiling: owner concludes the A/B. upgrade: remove the flag plumbing and hard-code the winning config
+	// panpause: during a carousel pan the starfield is behind the moving deck,
+	// so its draw call buys nothing visible. PAN_SETTLE_MS (480ms) covers the
+	// 420ms tween plus settle slack. A warp always overrides this (streaks must
+	// not freeze).
+	const PANPAUSE = perfFlagEnabled('panpause');
+	let lastPanAt = -Infinity;
+
+	// lean: A/B scaffolding — ceiling: owner concludes the A/B. upgrade: remove the flag plumbing and hard-code the winning config
+	// softstars replaces the full-viewport #cover blur with a cheaper softness:
+	// the star canvas renders into a lower-resolution backing store, so each
+	// star is rasterised larger than a device pixel and the browser's bilinear
+	// upscale blurs its edge. That is the same perceived softness as the 4px
+	// backdrop blur, without any full-screen sampling pass. 0.65 of the clamped
+	// DPR keeps the stars' core discs crisp enough to read as stars; below ~0.5
+	// they turn into blobs. uScale derives star size from getPixelRatio(), so
+	// the stars keep their CSS size; only the drawn resolution drops.
+	const SOFT_STARS = perfFlagEnabled('softstars');
+	// Fraction of the clamped DPR the star canvas is rasterised at. Tuned
+	// against the blurred baseline in screenshots: lower is softer and cheaper,
+	// 0.5 is the floor before the stars lose their core discs.
+	const SOFT_RATIO = 0.5;
+
+	// Called from init(), browser-only: the SSR pass must not touch window.
+	function starPixelRatio() {
+		const base = Math.min(window.devicePixelRatio, 2);
+		return SOFT_STARS ? Math.max(0.5, base * SOFT_RATIO) : base;
+	}
 
 	let container;
 	let rafId;
 	let renderer, scene, geometry, material, points;
 	let clock;
 	let unsubWarp;
+	let unsubPan;
 	let warp;
 	let observer;
 	let resizeRaf;
@@ -58,7 +99,7 @@
 		renderer = new THREE.WebGLRenderer({ antialias: false });
 		// Set once: a DPR change only accompanies browser zoom, and reallocating
 		// the buffer for it would reintroduce the churn this component avoids.
-		renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+		renderer.setPixelRatio(starPixelRatio());
 		container.appendChild(renderer.domElement);
 
 		// Single draw call: BufferGeometry + Points
@@ -119,11 +160,23 @@
 		warp.animateStreaks(positions, streakLen);
 	}
 
-	function render() {
+	function render(now = performance.now()) {
 		rafId = requestAnimationFrame(render);
+		if (FPS_30 && now - lastRender < FRAME_MS) {
+			// While panpause is freezing draws, keep the clock advancing so the
+			// first frame after a switch resumes with a real delta (otherwise the
+			// whole freeze collapses into the 0.05 clamp and stars jump).
+			if (PANPAUSE && now - lastPanAt < PAN_SETTLE_MS) clock.getDelta();
+			return;
+		}
+		lastRender = now;
 		const dt = Math.min(clock.getDelta(), 0.05); // clamp tab-switch jumps
+		const { speed, streakLen, warp: warpLevel } = warp.update(); // wall-clocked inside warp
+		// panpause: idle the canvas while a pan settles. warp.update() is
+		// wall-clocked, so this freeze never stretches the warp; a live warp
+		// (level > 0.001) keeps drawing.
+		if (PANPAUSE && warpLevel <= 0.001 && now - lastPanAt < PAN_SETTLE_MS) return;
 		material.uniforms.uTime.value = clock.elapsedTime;
-		const { speed, streakLen } = warp.update(); // wall-clocked inside warp
 		animateStars(dt, speed, streakLen);
 		renderer.render(scene, camera);
 	}
@@ -137,11 +190,20 @@
 			if (n !== lastTick && !reducedMotion.matches) warp.start();
 			lastTick = n;
 		});
+
+		// Timestamp each pan pulse. The store replays its current value on
+		// subscribe; seed the tick so that initial 0 is not read as a pan.
+		let lastPanTick = 0;
+		unsubPan = panPulse.subscribe((n) => {
+			if (n !== lastPanTick) lastPanAt = performance.now();
+			lastPanTick = n;
+		});
 	});
 
 	onDestroy(() => {
 		if (!browser) return;
 		unsubWarp?.();
+		unsubPan?.();
 		cancelAnimationFrame(rafId);
 		if (resizeRaf) cancelAnimationFrame(resizeRaf);
 		observer?.disconnect();
@@ -153,7 +215,11 @@
 
 	const mousePan = spring({ x: 0, y: 0 }, { stiffness: 0.03, damping: 0.25, precision: 0.00001 });
 
+	// pointermove + a pointerType gate, not mousemove: touch taps fire a
+	// synthetic mousemove, so on phones every tap would re-aim the camera for
+	// seconds while the spring settles. Pan on real mouse motion only.
 	function panToPointer(event) {
+		if (event.pointerType !== 'mouse') return;
 		// Normalise against the canvas box so the starfield parallax origin
 		// matches the surface actually being panned, and stays put while a
 		// mobile toolbar moves.
@@ -171,7 +237,7 @@
 	}
 </script>
 
-<svelte:window on:mousemove={panToPointer} />
+<svelte:window on:pointermove={panToPointer} />
 
 <div bind:this={container} class="starfield opacity-80 pointer-events-none" style="z-index: 1;" />
 

@@ -1,6 +1,14 @@
 <script lang="ts">
 	import type { Work } from '$lib/data/types';
+	import { browser } from '$app/environment';
+	import { perfFlagEnabled } from '$lib/perfFlags';
 	import GlassButton from './GlassButton.svelte';
+
+	// lean: A/B scaffolding — ceiling: owner concludes the A/B. upgrade: remove the flag plumbing and hard-code the winning config
+	// The sm/ variant is generated at half resolution; the path convention is
+	// the original with `sm/` inserted after `/works/`.
+	const SMALL_IMAGES = perfFlagEnabled('smallimg');
+	$: imageSrc = SMALL_IMAGES ? work.image.replace('/works/', '/works/sm/') : work.image;
 
 	export let work: Work;
 	export let position: number; // 1-based slot in the list
@@ -17,8 +25,18 @@
 	const TILT = 8; // deg of inward yaw on every non-focused card
 	const DIM = 0.6; // veil opacity on every non-focused card
 
+	// lean: A/B scaffolding — ceiling: owner concludes the A/B. upgrade: remove the flag plumbing and hard-code the winning config
+	// On a phone-width deck only the +/-1 neighbours are ever visible, so
+	// parking at 3 makes the tween commute ~5 invisible planes every frame.
+	// 1.5 still sits ~1.4 card-widths off-centre (fully off-screen at 390px),
+	// so the clamp is invisible. Positions are a continuous function of the
+	// clamped offset, so dots and drags resume mid-motion correctly. Read once
+	// at mount and deliberately not re-read on resize: this is an A/B arm, not
+	// a shipped behaviour.
+	const PARK_RADIUS = browser && perfFlagEnabled('tightpark') && window.innerWidth < 640 ? 1.5 : 3;
+
 	// Clamped so a card never travels further than the layout was tuned for.
-	$: o = Math.max(-3, Math.min(3, offset));
+	$: o = Math.max(-PARK_RADIUS, Math.min(PARK_RADIUS, offset));
 	$: d = Math.abs(o);
 	$: dir = o > 0 ? -1 : 1; // later slots sit to the right
 	$: scale = 1 - Math.min(d, 1) * (1 - SCALE);
@@ -44,7 +62,7 @@
 >
 	<article class="slide glass">
 		<div class="image-wrap">
-			<img src={work.image} alt={work.title} draggable="false" />
+			<img src={imageSrc} alt={work.title} draggable="false" />
 		</div>
 		<div class="body">
 			<h3>{work.title}</h3>
@@ -97,8 +115,113 @@
 		pointer-events: auto;
 	}
 
+	/* lean: A/B scaffolding — ceiling: owner concludes the A/B. upgrade: remove the flag plumbing and hard-code the winning config */
+	/* a2 arm: WorkCarousel writes the final pan value in one go and these
+	   transitions carry the 420ms move on the compositor, so the main thread
+	   does no per-frame style work. The timing function matches the old
+	   cubicOut tween closely. Both endpoints use the same transform function
+	   list, so the browser interpolates translateX/rotateY/scale per function
+	   and the rest pose is byte-identical to the tweened one. The veil fades
+	   with the same curve so the dimming stays in step with the motion. */
+	:global(html[data-perf-a2]) .plane {
+		transition: transform 420ms cubic-bezier(0.33, 1, 0.68, 1);
+	}
+
+	:global(html[data-perf-a2]) .veil {
+		transition: opacity 420ms cubic-bezier(0.33, 1, 0.68, 1);
+	}
+
+	/* Reduced motion must stay instant: the duration-0 write already lands the
+	   final transform immediately, so the CSS must not animate it. The ring
+	   override lives below its arm rules, where it can win on source order. */
+	@media (prefers-reduced-motion: reduce) {
+		:global(html[data-perf-a2]) .plane,
+		:global(html[data-perf-a2]) .veil {
+			transition: none;
+		}
+	}
+
 	.plane.focused .slide {
 		box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 30px 80px -20px rgba(0, 0, 0, 0.7);
+	}
+
+	/* lean: A/B scaffolding — ceiling: owner concludes the A/B. upgrade: remove the flag plumbing and hard-code the winning config */
+	/* Only the focused card blurs its backdrop. Flanking cards are already
+	   dimmed by the painted .veil, so dropping their blur is nearly invisible
+	   but removes their render pass (which also samples #cover's blur). */
+	:global(html[data-perf-focusedblur]) .plane:not(.focused) .slide {
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+
+	/* lean: A/B scaffolding — ceiling: owner concludes the A/B. upgrade: remove the flag plumbing and hard-code the winning config */
+	/* nofocusblur arm: the focused card is the biggest, moving plane, so its
+	   live backdrop sample is the last expensive blur on the deck. Drops it to
+	   the same flat glass as the parked cards. */
+	:global(html[data-perf-nofocusblur]) .plane.focused .slide {
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+
+	/* lean: A/B scaffolding — ceiling: owner concludes the A/B. upgrade: remove the flag plumbing and hard-code the winning config */
+	/* restblur arm: the look-preserving replacement for nofocusblur. The
+	   focused card drops its frost only while a pan is in motion; WorkCarousel
+	   toggles .is-panning on <html> for 480ms after a tap. At rest this rule
+	   matches nothing, so the card is pixel-identical to today. */
+	:global(html[data-perf-restblur].is-panning) .plane.focused .slide {
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+
+	/* lean: A/B scaffolding — ceiling: owner concludes the A/B. upgrade: remove the flag plumbing and hard-code the winning config */
+	/* snapring arm: the focus ring pops on at tap time instead of easing its
+	   box-shadow for 420ms, removing a per-tick paint on the focused card. */
+	:global(html[data-perf-snapring]) .slide {
+		transition: none;
+	}
+
+	/* lean: A/B scaffolding — ceiling: owner concludes the A/B. upgrade: remove the flag plumbing and hard-code the winning config */
+	/* fadering arm: the look-preserving replacement for snapring. The ring
+	   still eases in over 420ms, but as opacity on a pseudo-element the
+	   compositor can fade instead of a box-shadow the main thread repaints on
+	   every tick. At rest it paints the same ring the base focused rule paints.
+	   The pseudo lives on .plane, not .slide: .slide is overflow:hidden (to
+	   round the image), which would clip the ring's own outer shadow. .plane
+	   has the same box as the card (the slide is its only child and is
+	   full-width), and no clip, so the ring paints outside the card as before.
+	   border-radius matches .glass. */
+	:global(html[data-perf-fadering]) .slide {
+		transition: none;
+	}
+
+	:global(html[data-perf-fadering]) .plane::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: 1.25rem;
+		pointer-events: none;
+		box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 30px 80px -20px rgba(0, 0, 0, 0.7);
+		opacity: 0;
+		transition: opacity 420ms cubic-bezier(0.33, 1, 0.68, 1);
+	}
+
+	:global(html[data-perf-fadering]) .plane.focused::after {
+		opacity: 1;
+	}
+
+	/* Ring lives only on ::after under fadering, so neutralise the slide's own
+	   instant focused shadow (otherwise the ring would double up). */
+	:global(html[data-perf-fadering]) .plane.focused .slide {
+		box-shadow: none;
+	}
+
+	/* fadering under reduced motion: the ring must pop, not fade. Declared
+	   after the arm's transition so it wins on source order; the .focused
+	   variant only flips opacity, so one selector covers both states. */
+	@media (prefers-reduced-motion: reduce) {
+		:global(html[data-perf-fadering]) .plane::after {
+			transition: none;
+		}
 	}
 
 	/* Card styling mirrors WorkCard.svelte exactly, except the image sits on
