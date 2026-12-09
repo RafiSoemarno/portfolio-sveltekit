@@ -1,6 +1,7 @@
 {
 	"$schema": "./node_modules/wrangler/config-schema.json",
 	"name": "portfolio-sveltekit",
+	"account_id": "5a278d064696a3b9a4374770570b35fc",
 	"compatibility_date": "2026-11-28",
 	"assets": {
 		"directory": "./build",
