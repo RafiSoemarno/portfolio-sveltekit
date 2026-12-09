@@ -316,7 +316,7 @@
 	}
 
 	h1 {
-		@apply font-semibold text-center text-zinc-100 overflow-hidden;
+		@apply font-semibold text-center text-zinc-100;
 		font-size: var(--text-hero);
 		line-height: 1.1;
 		will-change: transform;
