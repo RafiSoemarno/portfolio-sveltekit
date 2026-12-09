@@ -8,6 +8,7 @@
 	import { education, experiences, publications, skills, works } from '$lib/data';
 	import type { Skill as SkillData } from '$lib/data/types';
 	import { spring } from 'svelte/motion';
+	import { onMount } from 'svelte';
 	import { browser } from '$app/environment';
 
 	// Skills filter Work: multi-select, OR semantics — a work shows when it
@@ -79,6 +80,21 @@
 		tilt.set({ x: nx, y: ny });
 		drift.set({ x: nx, y: ny });
 	}
+
+	// A hidden tab pauses rAF mid-flight, so a spring task can resume with a
+	// multi-second dt — and svelte/motion scales the spring force by that dt
+	// with no clamp, throwing the hero off-screen on the first frame back.
+	// Settling it to rest while hidden means it resumes from centre instead of
+	// flying in from wherever the paused task stopped.
+	onMount(() => {
+		function settle() {
+			if (!document.hidden) return;
+			tilt.set({ x: 0, y: 0 }, { hard: true });
+			drift.set({ x: 0, y: 0 }, { hard: true });
+		}
+		document.addEventListener('visibilitychange', settle);
+		return () => document.removeEventListener('visibilitychange', settle);
+	});
 </script>
 
 <svelte:window on:pointermove={tiltToPointer} />
