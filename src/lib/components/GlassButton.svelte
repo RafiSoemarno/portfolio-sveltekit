@@ -8,8 +8,8 @@
 	 * (hybrid). Both add mass, which fights a translucent page. This component
 	 * keeps the panel's material and signals interactivity with *light*: a
 	 * starlight hairline on the top edge, accent light pooled along the bottom
-	 * edge, a bloom that bleeds out from behind the glass, and a quiet specular
-	 * sweep on hover.
+	 * edge, a bloom that bleeds out from behind the glass, and, on hover, light
+	 * catching the top of the glass.
 	 */
 	export let size: 'sm' | 'md' | 'lg' | 'icon' = 'md';
 	export let tone: 'neutral' | 'accent' = 'neutral';
@@ -163,6 +163,10 @@
 		height: 1px;
 		background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent);
 		pointer-events: none;
+		/* Dim at rest, bright on hover so the crisp line and the soft crown
+		   reflection below it read as one light source. */
+		opacity: 0.6;
+		transition: opacity 0.3s ease;
 	}
 
 	.g-label {
@@ -192,21 +196,25 @@
 		transition: opacity 0.35s ease, transform 0.45s ease;
 	}
 
-	/* ── Specular sweep, only on hover ── */
+	/* ── Hover reflection: light catching the top of the glass ──
+	   A soft elliptical glow centred above the top rim that fades out by
+	   mid-height, so the light appears to grow down from the crown. */
 	.g-sheen {
 		position: absolute;
 		inset: 0;
 		pointer-events: none;
 		opacity: 0;
-		background: linear-gradient(
-			100deg,
-			transparent 28%,
-			rgb(var(--tint) / 0.13) 45%,
-			rgba(255, 255, 255, 0.075) 52%,
-			transparent 72%
+		background: radial-gradient(
+			110% 76% at 50% -8%,
+			rgba(255, 255, 255, 0.34) 0%,
+			rgb(var(--tint) / 0.14) 30%,
+			rgb(var(--tint) / 0) 68%
 		);
-		transform: translateX(-45%);
-		transition: opacity 0.4s ease, transform 1s cubic-bezier(0.2, 0.7, 0.2, 1);
+		/* Anchored to the top edge: the reflection grows down from the crown,
+		   never slides across the face. */
+		transform-origin: 50% 0;
+		transform: scaleY(0.7);
+		transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
 	}
 
 	/* ═══ Interaction ═══ */
@@ -220,9 +228,13 @@
 		opacity: var(--bloom);
 	}
 
+	.g-btn:not([disabled]):hover .g-face::before {
+		opacity: 1;
+	}
+
 	.g-btn:not([disabled]):hover .g-sheen {
 		opacity: 1;
-		transform: translateX(60%);
+		transform: scaleY(1);
 	}
 
 	.g-btn:not([disabled]):hover .g-pool {
@@ -265,6 +277,7 @@
 	@media (prefers-reduced-motion: reduce) {
 		.g-btn,
 		.g-face,
+		.g-face::before,
 		.g-pool,
 		.g-sheen {
 			transition: border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
@@ -273,6 +286,9 @@
 		.g-btn:not([disabled]):active {
 			transform: none;
 		}
+		/* The reflection still appears, but only by brightening: it sits at its
+		   final geometry from the start. */
+		.g-sheen,
 		.g-btn:not([disabled]):hover .g-sheen,
 		.g-btn:not([disabled]):hover .g-pool {
 			transform: none;
